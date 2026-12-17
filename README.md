@@ -1,2 +1,2 @@
-# Goofy-Protocol-FIDS-Java
-A Reference Implementation for the Federated Identity Data Storage in Java
+# Goofy-Protocol-Core-Java
+The Java Core for the Goofy Protocol, handling encryption and Identity Handles
