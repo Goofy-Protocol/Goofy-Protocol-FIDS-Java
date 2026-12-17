@@ -15,4 +15,20 @@
         <maven.compiler.target>25</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
+
+    <repositories>
+        <repository>
+            <id>github</id>
+            <name>goofy-protocol</name>
+            <url>https://maven.pkg.github.com/goofy-protocol/goofy-protocol-core-java</url>
+        </repository>
+    </repositories>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.masl</groupId>
+            <artifactId>goofy-protocol-core</artifactId>
+            <version>[0.0.1,)</version>
+        </dependency>
+    </dependencies>
 </project>
