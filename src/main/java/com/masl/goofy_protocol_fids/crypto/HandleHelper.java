@@ -29,7 +29,7 @@ public class HandleHelper implements HandleCryptoHelper {
     private final GeneralProperties generalProperties;
 
     private final RestClient restClient = RestClient.create();
-    private final String[] supportedFisProtocols = new String[] { "https://", "http://" };
+    private final String[] supportedFidsProtocols = new String[] { "https://", "http://" };
 
     public HandleHelper(CachedKeyHandleRepository cachedKeyHandleRepository, UserRepository userRepository, IdentityStorageEntryRepository identityRepository, GeneralProperties generalProperties) {
         this.cachedKeyHandleRepository = cachedKeyHandleRepository;
@@ -108,11 +108,11 @@ public class HandleHelper implements HandleCryptoHelper {
 
         // Attempt Look up
         log.debug("Attempting to look up handle {} at domain {}", strippedHandle, optDomain);
-        for (var protocol : supportedFisProtocols) {
+        for (var protocol : supportedFidsProtocols) {
             try {
                 // TODO: Disable local IP Addresses / Domains / localhost if not in dev mode
                 HandleLookupDto lookupDto = restClient.get()
-                        .uri(protocol + optDomain + "/fis-api/user/lookup/" + strippedHandle)
+                        .uri(protocol + optDomain + "/fids-api/user/lookup/" + strippedHandle)
                         .retrieve()
                         .body(HandleLookupDto.class);
 

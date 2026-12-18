@@ -1,10 +1,10 @@
 package com.masl.goofy_protocol_fids.exception.server;
 
-import com.masl.goofy_protocol_fids.exception.base.BaseServerFisException;
-import com.masl.goofy_protocol_fids.exception.base.swagger.FisHttpErrorCode;
+import com.masl.goofy_protocol_fids.exception.base.BaseServerFidsException;
+import com.masl.goofy_protocol_fids.exception.base.swagger.FidsHttpErrorCode;
 
-@FisHttpErrorCode(errorCode = AllServerErrorCodes.SERVICE_BUCKET_FILE_ERROR)
-public class ServiceBucketFileError extends BaseServerFisException {
+@FidsHttpErrorCode(errorCode = AllServerErrorCodes.SERVICE_BUCKET_FILE_ERROR)
+public class ServiceBucketFileError extends BaseServerFidsException {
     public ServiceBucketFileError() {
         super("An Error with the Service Bucket File occurred");
     }

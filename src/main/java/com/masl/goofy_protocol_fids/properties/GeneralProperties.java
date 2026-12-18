@@ -16,9 +16,9 @@ public class GeneralProperties {
     private String contact;
     public final static String version = "0.8.2";
 
-    // https://fis.rocc.systems -> fis.rocc.systems
+    // https://fids.rocc.systems -> fids.rocc.systems
     // http://localhost:8080 -> localhost:8080
-    // https://fis.rocc.systems/abc -> fis.rocc.systems
+    // https://fids.rocc.systems/abc -> fids.rocc.systems
     public String getDomain() {
         URI uri = URI.create(url);
         String host = uri.getHost();

@@ -64,7 +64,7 @@ public class WebSecurityConfiguration {
                 // Only for integration tests
                 if (testOnly) {
                     auth
-                        .requestMatchers("/fis-api/test/**").permitAll();
+                        .requestMatchers("/fids-api/test/**").permitAll();
                 }
 
                 // Only for dev or integration tests
@@ -86,21 +86,21 @@ public class WebSecurityConfiguration {
                 auth
                     .requestMatchers("/").permitAll() // Redirect to Frontend
                     .requestMatchers("/short/**").permitAll() // Short Frontend Redirects
-                    .requestMatchers("/fis-api/general/**").permitAll() // General Info of FIS Server
-                    .requestMatchers("/fis-api/register/**").permitAll() // Registration of Users
-                    .requestMatchers("/fis-api/user/**").permitAll() // User Info, Lookup, Export, etc.
-                    .requestMatchers("/fis-api/redirect/**").permitAll() // Redirect Links for Service Login/Config/Access
+                    .requestMatchers("/fids-api/general/**").permitAll() // General Info of FIDS Server
+                    .requestMatchers("/fids-api/register/**").permitAll() // Registration of Users
+                    .requestMatchers("/fids-api/user/**").permitAll() // User Info, Lookup, Export, etc.
+                    .requestMatchers("/fids-api/redirect/**").permitAll() // Redirect Links for Service Login/Config/Access
 
-                    .requestMatchers("/fis-api/login-storage/**").permitAll() // Password/Keypair Storage
-                    .requestMatchers("/fis-api/identity-storage/**").hasRole(ROLES.OUTSIDE_ENTITY) // Identity Keypair Storage for Services.
+                    .requestMatchers("/fids-api/login-storage/**").permitAll() // Password/Keypair Storage
+                    .requestMatchers("/fids-api/identity-storage/**").hasRole(ROLES.OUTSIDE_ENTITY) // Identity Keypair Storage for Services.
 
-                    .requestMatchers("/fis-api/service-entry/**").hasRole(ROLES.REGISTERED_IDENTITY) // Service Entry Configuration
+                    .requestMatchers("/fids-api/service-entry/**").hasRole(ROLES.REGISTERED_IDENTITY) // Service Entry Configuration
 
                     // TODO: Potentially change if I decide that access requests for public content do not need to be signed
-                    .requestMatchers("/fis-api/service-bucket/**").hasRole(ROLES.OUTSIDE_ENTITY) // Service Bucket Access
-                    .requestMatchers("/fis-api/service-table/**").hasRole(ROLES.OUTSIDE_ENTITY) // Service Table Access
+                    .requestMatchers("/fids-api/service-bucket/**").hasRole(ROLES.OUTSIDE_ENTITY) // Service Bucket Access
+                    .requestMatchers("/fids-api/service-table/**").hasRole(ROLES.OUTSIDE_ENTITY) // Service Table Access
 
-                    .requestMatchers("/fis-api/admin/**").hasRole(ROLES.ADMIN)
+                    .requestMatchers("/fids-api/admin/**").hasRole(ROLES.ADMIN)
                     .anyRequest().hasRole(ROLES.ADMIN);
             }
         );

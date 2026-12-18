@@ -1,6 +1,6 @@
 package com.masl.goofy_protocol_fids.exception.base.swagger;
 
-import com.masl.goofy_protocol_fids.exception.base.BaseClassFisException;
+import com.masl.goofy_protocol_fids.exception.base.BaseClassFidsException;
 import io.swagger.v3.core.converter.ModelConverters;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.media.Content;
@@ -24,8 +24,8 @@ import java.util.stream.Collectors;
 // This makes the Swagger automatically document all possibly thrown (checked) Exceptions and documents them
 @Slf4j
 @Component
-public class FisOpenApiCustomizer implements OperationCustomizer {
-    public FisOpenApiCustomizer() {
+public class FidsOpenApiCustomizer implements OperationCustomizer {
+    public FidsOpenApiCustomizer() {
         log.debug("Initializing Swagger Magic");
     }
 
@@ -33,8 +33,8 @@ public class FisOpenApiCustomizer implements OperationCustomizer {
     public Operation customize(Operation operation, HandlerMethod handlerMethod) {
         // Get the Method and Check Annotations
         Method m = handlerMethod.getMethod();
-        FisEndpoint fisEndpoint = AnnotatedElementUtils.findMergedAnnotation(m, FisEndpoint.class);
-        if (fisEndpoint == null)
+        FidsEndpoint fidsEndpoint = AnnotatedElementUtils.findMergedAnnotation(m, FidsEndpoint.class);
+        if (fidsEndpoint == null)
             return operation;
 
         log.debug(" > MATCH handler method: {}", handlerMethod);
@@ -51,8 +51,8 @@ public class FisOpenApiCustomizer implements OperationCustomizer {
         }
 
         // Set Summary, Description and Auth Tag
-        operation.setSummary(fisEndpoint.summary());
-        operation.setDescription("(Auth Roles: " + authVal + ")<br>" + fisEndpoint.description());
+        operation.setSummary(fidsEndpoint.summary());
+        operation.setDescription("(Auth Roles: " + authVal + ")<br>" + fidsEndpoint.description());
         operation.addTagsItem("[Auth: " + authVal + "]");
 
         // Get Responses
@@ -62,24 +62,24 @@ public class FisOpenApiCustomizer implements OperationCustomizer {
         // Check Exceptions
         log.debug(" > Exception Types: {}", Arrays.toString(m.getExceptionTypes()));
         for (Class<?> exType : m.getExceptionTypes()) {
-            if (!BaseClassFisException.class.isAssignableFrom(exType))
+            if (!BaseClassFidsException.class.isAssignableFrom(exType))
                 continue;
             log.debug("  > MATCH Exception Type: {}", exType);
 
             // Get the Error Detail Fields
-            String[] detailFieldsArr = BaseClassFisException.detailFieldsFor(exType);
+            String[] detailFieldsArr = BaseClassFidsException.detailFieldsFor(exType);
             Map<String, Object> detailFields = Arrays.stream(detailFieldsArr).collect(Collectors.toMap(f -> f, _ -> "..."));
 
-            // Use The FisErrorDto as the Schema base, since it doesn't get used we have to explicitly force it
-            Schema schema = ModelConverters.getInstance().read(FisErrorDto.class).get("FisErrorDto");
-            schema.setExample(new FisErrorDto(
-                    BaseClassFisException.errorCodeFor(exType),
+            // Use The FidsErrorDto as the Schema base, since it doesn't get used we have to explicitly force it
+            Schema schema = ModelConverters.getInstance().read(FidsErrorDto.class).get("FidsErrorDto");
+            schema.setExample(new FidsErrorDto(
+                    BaseClassFidsException.errorCodeFor(exType),
                     "Error message for " + exType.getSimpleName(),
                     detailFields));
 
             // Create and Add the API Response
-            String httpStatus = BaseClassFisException.httpStatusFor(exType) + " / " + BaseClassFisException.errorCodeFor(exType);
-            String descStr = BaseClassFisException.descriptionFor(exType); descStr = descStr.isEmpty() ? "" : ":<br>" + descStr;
+            String httpStatus = BaseClassFidsException.httpStatusFor(exType) + " / " + BaseClassFidsException.errorCodeFor(exType);
+            String descStr = BaseClassFidsException.descriptionFor(exType); descStr = descStr.isEmpty() ? "" : ":<br>" + descStr;
             ApiResponse response = new ApiResponse()
                     .description(exType.getSimpleName().replaceAll("([a-z0-9])([A-Z])", "$1 $2") + descStr)
                     .content(new Content().addMediaType(

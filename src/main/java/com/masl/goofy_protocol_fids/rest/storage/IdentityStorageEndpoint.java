@@ -3,13 +3,13 @@ package com.masl.goofy_protocol_fids.rest.storage;
 import com.masl.goofy_protocol_core.crypto.connected.HandleCrypto;
 import com.masl.goofy_protocol_core.crypto.isolated.asymm.GlobAsymmCrypto;
 import com.masl.goofy_protocol_fids.auth.GoofyAuthUser;
-import com.masl.goofy_protocol_fids.crypto.FisHandleCrypto;
+import com.masl.goofy_protocol_fids.crypto.FidsHandleCrypto;
 import com.masl.goofy_protocol_fids.dto.both.IdentityStorageEntryDto;
 import com.masl.goofy_protocol_fids.dto.request.IdentityPublicDataDto;
 import com.masl.goofy_protocol_fids.dto.response.MyIdentityEntryQuotasDto;
 import com.masl.goofy_protocol_fids.entity.IdentityStorageEntry;
 import com.masl.goofy_protocol_fids.entity.User;
-import com.masl.goofy_protocol_fids.exception.base.swagger.FisEndpoint;
+import com.masl.goofy_protocol_fids.exception.base.swagger.FidsEndpoint;
 import com.masl.goofy_protocol_fids.exception.client.*;
 import com.masl.goofy_protocol_fids.properties.BaseQuotaProperties;
 import com.masl.goofy_protocol_fids.repository.IdentityStorageEntryRepository;
@@ -27,7 +27,7 @@ import java.time.Instant;
 import java.util.List;
 
 @RestController
-@RequestMapping("/fis-api/identity-storage")
+@RequestMapping("/fids-api/identity-storage")
 @Tag(name = "Identity Storage", description = "Endpoints relating to Identity Keypair Storage for Services. <br>Users can store their identity Keypairs encrypted here and use those for Service Access")
 public class IdentityStorageEndpoint {
     private final IdentityStorageEntryRepository identityRepository;
@@ -38,7 +38,7 @@ public class IdentityStorageEndpoint {
     private final GlobAsymmCrypto asymmCrypto = new GlobAsymmCrypto();
     private final ObjectMapper mapper = new ObjectMapper();
 
-    public IdentityStorageEndpoint(IdentityStorageEntryRepository identityRepository, QuotaService quotaService, UserRepository userRepository, FisHandleCrypto handleCrypto) {
+    public IdentityStorageEndpoint(IdentityStorageEntryRepository identityRepository, QuotaService quotaService, UserRepository userRepository, FidsHandleCrypto handleCrypto) {
         this.identityRepository = identityRepository;
         this.quotaService = quotaService;
         this.userRepository = userRepository;
@@ -47,7 +47,7 @@ public class IdentityStorageEndpoint {
 
     @GetMapping("/quotas")
     @PreAuthorize("hasRole('ROLE_REGISTERED_USER')")
-    @FisEndpoint(summary = "Gets the Users Identity Entry related Quotas", description = "This Endpoint returns the maximum number of Identity Entries a user can have and how many they currently have stored.")
+    @FidsEndpoint(summary = "Gets the Users Identity Entry related Quotas", description = "This Endpoint returns the maximum number of Identity Entries a user can have and how many they currently have stored.")
     public MyIdentityEntryQuotasDto getMyQuotas(@AuthenticationPrincipal GoofyAuthUser auth) {
         // Get Quotas
         BaseQuotaProperties userQuotas = quotaService.getUserQuotas(auth.getHandle());
@@ -61,7 +61,7 @@ public class IdentityStorageEndpoint {
     // TODO: Rate Limit
     @PostMapping
     @PreAuthorize("hasRole('ROLE_REGISTERED_USER') and not hasRole('ROLE_RESTRICTED')")
-    @FisEndpoint(summary = "Sets an Identity Entry for a Handle", description = "If the handle isn't used in any other entry it will be saved in the users identity storage. <br>The entry request needs to have the encKeypair Data signed with the public key of the identity to be added to make sure it belongs to the user. <br>If the handle has an entry by the user, it will simply get updated. <br>Creates a default Public JSON Entry of `{\"services\": {}}`, if not defined")
+    @FidsEndpoint(summary = "Sets an Identity Entry for a Handle", description = "If the handle isn't used in any other entry it will be saved in the users identity storage. <br>The entry request needs to have the encKeypair Data signed with the public key of the identity to be added to make sure it belongs to the user. <br>If the handle has an entry by the user, it will simply get updated. <br>Creates a default Public JSON Entry of `{\"services\": {}}`, if not defined")
     public void setEntry(@Valid @RequestBody IdentityStorageEntryDto entryDto, @AuthenticationPrincipal GoofyAuthUser auth) throws InvalidPublicKey, InvalidSignedObject, NotMatchingPublicKey, IdentityEntryAlreadyExists, IdentityEntryInvalid, IdentityEntryQuotaExceeded {
         // Check Handle
         IdentityStorageEntryDto.checkValidity(entryDto, handleCrypto, asymmCrypto);
@@ -109,7 +109,7 @@ public class IdentityStorageEndpoint {
 
     @GetMapping
     @PreAuthorize("hasRole('ROLE_REGISTERED_USER')")
-    @FisEndpoint(summary = "Gets all Identity Entries from the User")
+    @FidsEndpoint(summary = "Gets all Identity Entries from the User")
     public List<IdentityStorageEntryDto> getMyEntries(@AuthenticationPrincipal GoofyAuthUser auth) {
         List<IdentityStorageEntry> entries = identityRepository.findAllByCreatedByHandle(auth.getHandle());
         return entries.stream().map(entry -> new IdentityStorageEntryDto(
@@ -125,14 +125,14 @@ public class IdentityStorageEndpoint {
     // TODO: Don't make it a two step process but enforce that the data has been exported at least 72h before attempting to delete the entry (IF IT IS NOT EMPTY -> then it doesnt matter)
     @DeleteMapping("/{handle}")
     @PreAuthorize("hasRole('ROLE_REGISTERED_USER') and not hasRole('ROLE_RESTRICTED')")
-    @FisEndpoint(summary = "Deletes the Identity Entry of the Users Storage if it exists")
+    @FidsEndpoint(summary = "Deletes the Identity Entry of the Users Storage if it exists")
     public void deleteEntry(@PathVariable String handle, @AuthenticationPrincipal GoofyAuthUser auth) {
         identityRepository.deleteByCreatedByHandle_AndHandle(auth.getHandle(), handle);
     }
 
     @GetMapping("/{handle}")
     @PreAuthorize("hasRole('ROLE_REGISTERED_USER')")
-    @FisEndpoint(summary = "Gets the Identity Entry from a Handle if it exists")
+    @FidsEndpoint(summary = "Gets the Identity Entry from a Handle if it exists")
     public IdentityStorageEntryDto getEntry(@PathVariable String handle, @AuthenticationPrincipal GoofyAuthUser auth) throws IdentityEntryNotFound {
         IdentityStorageEntry entry = identityRepository.findByCreatedByHandle_AndHandle(auth.getHandle(), handle);
         if (entry == null)
@@ -152,7 +152,7 @@ public class IdentityStorageEndpoint {
     // Get Public Data
     @GetMapping("/public/{handle}")
     @PreAuthorize("hasRole('ROLE_OUTSIDE_ENTITY')")
-    @FisEndpoint(summary = "Gets the Public Data of an Identity Entry from a Handle if it exists", description = "This Endpoint returns the Public Data of an Identity Entry from a Handle if it exists. <br>The Public Data is a JSON Object that can contain any information the user wants to share publicly. <br>It contains a `services` key which has an object with service names and an object value, for example the urls of the service instance the handle is used on.")
+    @FidsEndpoint(summary = "Gets the Public Data of an Identity Entry from a Handle if it exists", description = "This Endpoint returns the Public Data of an Identity Entry from a Handle if it exists. <br>The Public Data is a JSON Object that can contain any information the user wants to share publicly. <br>It contains a `services` key which has an object with service names and an object value, for example the urls of the service instance the handle is used on.")
     public ResponseEntity<String> getPublicData(@PathVariable String handle) throws IdentityEntryNotFound {
         IdentityStorageEntry entry = identityRepository.findByHandle(handle);
         if (entry == null)
@@ -166,11 +166,11 @@ public class IdentityStorageEndpoint {
 
     // TODO: Rate Limit
     // TODO: Potentially allow Identities themselves to edit the data too, not just the registered user.
-    // Might be a better flow if you don't need to go back to the FIS to manage the linked service list for example
+    // Might be a better flow if you don't need to go back to the FIDS to manage the linked service list for example
     // Set Public Data
     @PutMapping("/public/{handle}")
     @PreAuthorize("hasRole('ROLE_REGISTERED_USER') and not hasRole('ROLE_RESTRICTED')")
-    @FisEndpoint(summary = "Sets the Public Data of an Identity Entry from a Handle if it exists", description = "This Endpoint sets the Public Data of an Identity Entry from a Handle if it exists. <br>The Public Data is a JSON Object that can contain any information the user wants to share publicly. <br>It contains a `services` key which has an object with service names and an object value, for example the urls of the service instance the handle is used on.")
+    @FidsEndpoint(summary = "Sets the Public Data of an Identity Entry from a Handle if it exists", description = "This Endpoint sets the Public Data of an Identity Entry from a Handle if it exists. <br>The Public Data is a JSON Object that can contain any information the user wants to share publicly. <br>It contains a `services` key which has an object with service names and an object value, for example the urls of the service instance the handle is used on.")
     public void setPublicData(@PathVariable String handle, @Valid @RequestBody IdentityPublicDataDto publicData, @AuthenticationPrincipal GoofyAuthUser auth) throws IdentityEntryNotFound {
         IdentityStorageEntry entry = identityRepository.findByCreatedByHandle_AndHandle(auth.getHandle(), handle);
         if (entry == null)
@@ -183,7 +183,7 @@ public class IdentityStorageEndpoint {
     // Get All Identity Entries for User
     @GetMapping("/manage/{handle}")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @FisEndpoint(summary = "Gets all Identity Entries for a User by Handle")
+    @FidsEndpoint(summary = "Gets all Identity Entries for a User by Handle")
     public List<IdentityStorageEntryDto> getAllEntriesForUser(@PathVariable String handle) {
         return identityRepository.findAllByCreatedByHandle(handle).stream().map(entry -> new IdentityStorageEntryDto(
                 entry.getHandle(),
@@ -198,7 +198,7 @@ public class IdentityStorageEndpoint {
     // Delete Identity Entry
     @DeleteMapping("/manage/{handle}/{identityHandle}")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @FisEndpoint(summary = "Deletes an Identity Entry by Handle for a User by Handle")
+    @FidsEndpoint(summary = "Deletes an Identity Entry by Handle for a User by Handle")
     public void deleteEntryByHandleForUser(@PathVariable String handle, @PathVariable String identityHandle) {
         identityRepository.deleteByCreatedByHandle_AndHandle(handle, identityHandle);
     }

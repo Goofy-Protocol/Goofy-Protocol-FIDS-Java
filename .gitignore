@@ -46,6 +46,6 @@ replay_pid*.log
 
 user_databases
 user_buckets
-fis_data
+fids_data
 
 docker-compose.yml

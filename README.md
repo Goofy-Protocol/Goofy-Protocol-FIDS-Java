@@ -17,7 +17,7 @@ A rough explanation on the Goofy Protocol and its pros/cons can be found [here](
 ## Notes
 This is still very WIP, and I'm only now starting to reach the stage where I will be able to host a test instance and start working on test services.
 
-Demo instance currently hosted here: https://demo.fis.rocc.systems
+Demo instance currently hosted here: https://demo.fis.rocc.systems # TODO UPDATE
 
 ## Features
 * User Registration & Login
@@ -84,8 +84,8 @@ There are currently 5 Roles defined in the system: (They are not mutually exclus
 ## API Docs
 The actual specs can be found by starting the application in the `dev` Profile and checking http://localhost:8080/swagger-ui/index.html.
 
-All Non-Admin Endpoints should be accessible and behave the same way on all FIS implementations, so that clients can be implemented in a generic way and work with any FIS implementation.
-The Admin Endpoints don't necessarily have to be implemented in the same way, but it would make sense to have them implemented in a similar way, so that a generic client can be used for all FIS implementations.
+All Non-Admin Endpoints should be accessible and behave the same way on all FIDS implementations, so that clients can be implemented in a generic way and work with any FIDS implementation.
+The Admin Endpoints don't necessarily have to be implemented in the same way, but it would make sense to have them implemented in a similar way, so that a generic client can be used for all FIDS implementations.
 
 I will at some point make the source include a PDF or Markdown file with the current API Specs, but currently I've had issues with automatically generating those :(
 

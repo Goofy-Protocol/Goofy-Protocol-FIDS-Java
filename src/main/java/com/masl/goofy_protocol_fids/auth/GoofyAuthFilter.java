@@ -5,7 +5,7 @@ import com.masl.goofy_protocol_core.crypto.connected.request.BasicRequestValidat
 import com.masl.goofy_protocol_core.crypto.connected.request.SignedRequest;
 import com.masl.goofy_protocol_core.crypto.connected.request.SignedRequestValidator;
 import com.masl.goofy_protocol_core.crypto.exceptions.PubSplitKeyNotFound;
-import com.masl.goofy_protocol_fids.crypto.FisHandleCrypto;
+import com.masl.goofy_protocol_fids.crypto.FidsHandleCrypto;
 import com.masl.goofy_protocol_fids.entity.IdentityStorageEntry;
 import com.masl.goofy_protocol_fids.entity.User;
 import com.masl.goofy_protocol_fids.exception.client.ContentTooLarge;
@@ -42,7 +42,7 @@ public class GoofyAuthFilter extends OncePerRequestFilter {
     private final boolean disableUniqueIdCheck;
     private final HandlerExceptionResolver resolver;
 
-    public GoofyAuthFilter(FisHandleCrypto handleCrypto, UserRepository userRepository, IdentityStorageEntryRepository identityRepository, Environment env,
+    public GoofyAuthFilter(FidsHandleCrypto handleCrypto, UserRepository userRepository, IdentityStorageEntryRepository identityRepository, Environment env,
                            @Value("${goofy.auth.max-request-bytes}") int maxRequestBytes,
                            @Qualifier("handlerExceptionResolver") HandlerExceptionResolver resolver) {
         this.handleCrypto = handleCrypto;

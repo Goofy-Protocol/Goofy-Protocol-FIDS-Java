@@ -1,6 +1,6 @@
 package com.masl.goofy_protocol_fids.exception;
 
-import com.masl.goofy_protocol_fids.exception.base.BaseClassFisException;
+import com.masl.goofy_protocol_fids.exception.base.BaseClassFidsException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -31,9 +31,9 @@ public class GlobalExceptionHandler {
                 .body(ex.getMessage());
     }
 
-    // Handling all FIS Exceptions
-    @ExceptionHandler(BaseClassFisException.class)
-    public ResponseEntity<String> handleBaseClassFixException(BaseClassFisException ex) {
+    // Handling all FIDS Exceptions
+    @ExceptionHandler(BaseClassFidsException.class)
+    public ResponseEntity<String> handleBaseClassFixException(BaseClassFidsException ex) {
         final ObjectMapper objectMapper = new ObjectMapper();
         final String res = objectMapper.writeValueAsString(Map.of(
                 "errorCode", ex.errorCode,

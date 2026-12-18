@@ -4,7 +4,7 @@ import com.masl.goofy_protocol_fids.dto.both.UserDto;
 import com.masl.goofy_protocol_fids.dto.both.UserQuotasDto;
 import com.masl.goofy_protocol_fids.entity.User;
 import com.masl.goofy_protocol_fids.entity.UserQuotas;
-import com.masl.goofy_protocol_fids.exception.base.swagger.FisEndpoint;
+import com.masl.goofy_protocol_fids.exception.base.swagger.FidsEndpoint;
 import com.masl.goofy_protocol_fids.exception.client.HandleNotFound;
 import com.masl.goofy_protocol_fids.properties.AdminQuotaProperties;
 import com.masl.goofy_protocol_fids.properties.BaseQuotaProperties;
@@ -18,7 +18,7 @@ import java.util.List;
 
 // TODO: Write tests
 @RestController
-@RequestMapping("/fis-api/admin/user")
+@RequestMapping("/fids-api/admin/user")
 @Tag(name = "User (Admin)", description = "Admin Endpoints relating to User Management")
 public class AdminUserEndpoint {
     private final UserRepository userRepository;
@@ -36,7 +36,7 @@ public class AdminUserEndpoint {
     // Get All Users
     @GetMapping("/list")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @FisEndpoint(summary = "Gets All Users", description = "This Endpoint returns a list of all registered users in the system")
+    @FidsEndpoint(summary = "Gets All Users", description = "This Endpoint returns a list of all registered users in the system")
     public List<UserDto> getAllUsers() {
         return userRepository.findAll().stream()
                 .map(user -> new UserDto(
@@ -50,7 +50,7 @@ public class AdminUserEndpoint {
     // Update User (Change Admin & Restriction Bools)
     @PutMapping("/{handle}")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @FisEndpoint(summary = "Updates a User's Admin and Restriction Status", description = "This Endpoint allows an admin to update a user's admin and restriction status. <br> The request body should contain the new admin and restriction status for the user.")
+    @FidsEndpoint(summary = "Updates a User's Admin and Restriction Status", description = "This Endpoint allows an admin to update a user's admin and restriction status. <br> The request body should contain the new admin and restriction status for the user.")
     public void updateUser(@PathVariable String handle, @RequestBody UserDto userDto) throws HandleNotFound {
         User user = userRepository.findByHandle(handle);
         if (user == null)
@@ -64,7 +64,7 @@ public class AdminUserEndpoint {
     // Delete User
     @DeleteMapping("/{handle}")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @FisEndpoint(summary = "Deletes a User", description = "This Endpoint allows an admin to delete a user from the system. <br> This will remove all associated data and identities for the user. <br> This is a hard delete, do NOT expect to be able to recover the user without a backup afterwards!")
+    @FidsEndpoint(summary = "Deletes a User", description = "This Endpoint allows an admin to delete a user from the system. <br> This will remove all associated data and identities for the user. <br> This is a hard delete, do NOT expect to be able to recover the user without a backup afterwards!")
     public void deleteUser(@PathVariable String handle) throws HandleNotFound {
         User user = userRepository.findByHandle(handle);
         if (user == null)
@@ -76,7 +76,7 @@ public class AdminUserEndpoint {
     // Get Base User Quotas
     @GetMapping("/quotas/base/user")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @FisEndpoint(summary = "Gets Base User Quotas", description = "This Endpoint allows an admin to retrieve the base quotas for users in the system.")
+    @FidsEndpoint(summary = "Gets Base User Quotas", description = "This Endpoint allows an admin to retrieve the base quotas for users in the system.")
     public UserQuotasDto getBaseUserQuotas() {
         return fromProperties(baseQuotaProperties);
     }
@@ -84,7 +84,7 @@ public class AdminUserEndpoint {
     // Get Base Admin Quotas
     @GetMapping("/quotas/base/admin")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @FisEndpoint(summary = "Gets Base Admin Quotas", description = "This Endpoint allows an admin to retrieve the base quotas for admins in the system.")
+    @FidsEndpoint(summary = "Gets Base Admin Quotas", description = "This Endpoint allows an admin to retrieve the base quotas for admins in the system.")
     public UserQuotasDto getBaseAdminQuotas() {
         return fromProperties(adminQuotaProperties);
     }
@@ -92,7 +92,7 @@ public class AdminUserEndpoint {
     // Get User Quotas
     @GetMapping("/{handle}/quotas")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @FisEndpoint(summary = "Gets User Quotas", description = "This Endpoint allows an admin to retrieve the EXPLICTILY DEFINED quotas for a specific user in the system. Everything unset will be NULL")
+    @FidsEndpoint(summary = "Gets User Quotas", description = "This Endpoint allows an admin to retrieve the EXPLICTILY DEFINED quotas for a specific user in the system. Everything unset will be NULL")
     public UserQuotasDto getUserQuotas(@PathVariable String handle) throws HandleNotFound {
         User user = userRepository.findByHandle(handle);
         if (user == null)
@@ -109,7 +109,7 @@ public class AdminUserEndpoint {
     // Add/Write User Quotas
     @PostMapping("/{handle}/quotas")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @FisEndpoint(summary = "Sets User Quotas", description = "This Endpoint allows an admin to set the quotas for a specific user in the system.")
+    @FidsEndpoint(summary = "Sets User Quotas", description = "This Endpoint allows an admin to set the quotas for a specific user in the system.")
     public UserQuotasDto setUserQuotas(@PathVariable String handle, @RequestBody UserQuotasDto quotasDto) throws HandleNotFound {
         User user = userRepository.findByHandle(handle);
         if (user == null)
@@ -149,7 +149,7 @@ public class AdminUserEndpoint {
     // Reset User Quotas
     @DeleteMapping("/{handle}/quotas")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @FisEndpoint(summary = "Resets User Quotas", description = "This Endpoint allows an admin to reset a user's quotas to the base quotas defined in the system to the default.")
+    @FidsEndpoint(summary = "Resets User Quotas", description = "This Endpoint allows an admin to reset a user's quotas to the base quotas defined in the system to the default.")
     public void resetUserQuotas(@PathVariable String handle) throws HandleNotFound {
         User user = userRepository.findByHandle(handle);
         if (user == null)

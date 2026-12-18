@@ -1,10 +1,10 @@
 package com.masl.goofy_protocol_fids.exception.client;
 
-import com.masl.goofy_protocol_fids.exception.base.BaseClientFisException;
-import com.masl.goofy_protocol_fids.exception.base.swagger.FisHttpErrorCode;
+import com.masl.goofy_protocol_fids.exception.base.BaseClientFidsException;
+import com.masl.goofy_protocol_fids.exception.base.swagger.FidsHttpErrorCode;
 
-@FisHttpErrorCode(errorCode = AllClientErrorCodes.SERVICE_BUCKET_PERMS_INVALID)
-public class ServiceBucketPermsInvalid extends BaseClientFisException {
+@FidsHttpErrorCode(errorCode = AllClientErrorCodes.SERVICE_BUCKET_PERMS_INVALID)
+public class ServiceBucketPermsInvalid extends BaseClientFidsException {
     public ServiceBucketPermsInvalid() {
         super("Service Bucket Permissions are invalid");
     }

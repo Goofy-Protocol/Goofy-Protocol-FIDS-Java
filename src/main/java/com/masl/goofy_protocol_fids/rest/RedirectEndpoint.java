@@ -3,7 +3,7 @@ package com.masl.goofy_protocol_fids.rest;
 import com.masl.goofy_protocol_fids.dto.request.ServicePublicDataUpdateDto;
 import com.masl.goofy_protocol_fids.entity.IdentityStorageEntry;
 import com.masl.goofy_protocol_fids.entity.User;
-import com.masl.goofy_protocol_fids.exception.base.swagger.FisEndpoint;
+import com.masl.goofy_protocol_fids.exception.base.swagger.FidsEndpoint;
 import com.masl.goofy_protocol_fids.exception.client.IdentityEntryNotFound;
 import com.masl.goofy_protocol_fids.properties.GeneralProperties;
 import com.masl.goofy_protocol_fids.repository.IdentityStorageEntryRepository;
@@ -17,7 +17,7 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
 @RestController
-@RequestMapping("/fis-api/redirect")
+@RequestMapping("/fids-api/redirect")
 @Tag(name = "Redirects", description = "Endpoints to get Frontend URL Redirects for Service Login/Config/Access")
 public class RedirectEndpoint {
     private final IdentityStorageEntryRepository identityStorageEntryRepository;
@@ -30,7 +30,7 @@ public class RedirectEndpoint {
     }
 
     @PutMapping("/update-public-identity-entry/{handle}")
-    @FisEndpoint(summary = "Gets a Link to the Frontend Page to update the Public Service Data of an Identity")
+    @FidsEndpoint(summary = "Gets a Link to the Frontend Page to update the Public Service Data of an Identity")
     public String updatePublicIdentityEntryData(@PathVariable String handle, @Valid @RequestBody ServicePublicDataUpdateDto updateData) throws IdentityEntryNotFound {
         // Find Entry
         IdentityStorageEntry entry = identityStorageEntryRepository.findByHandle(handle);
@@ -52,7 +52,7 @@ public class RedirectEndpoint {
 
 
 
-    // TODO: Think about Fis Clients and if they need federation too / what to do with the redirects then? Maybe standardize and let user save their frontend url or just say frontend is set by backend?
+    // TODO: Think about Fids Clients and if they need federation too / what to do with the redirects then? Maybe standardize and let user save their frontend url or just say frontend is set by backend?
 
     // TODO: Look into how Services would request a user to create a service entry + tables with access + bucket access?
 
@@ -74,7 +74,7 @@ public class RedirectEndpoint {
 
 
     #### (REDIRECT) Add Service Access to Handle
-    This should be a URL that services can link users to which should redirect users to a (ideally) Frontend Page of the FIS where a logged in user can add the service (defined in the query parameter) to a handle.
+    This should be a URL that services can link users to which should redirect users to a (ideally) Frontend Page of the FIDS where a logged in user can add the service (defined in the query parameter) to a handle.
 
     This is there to make the userflow easier.
 
@@ -82,7 +82,7 @@ public class RedirectEndpoint {
 
 
     #### (REDIRECT) Get Service Login Credentials / Keypair
-    This should be a URL that services can link users to which should redirect users to a (ideally) Frontend Page of the FIS where a logged in user can get all handles associated with the service (defined in the query parameter) and can get the keypair which can be used to log in.
+    This should be a URL that services can link users to which should redirect users to a (ideally) Frontend Page of the FIDS where a logged in user can get all handles associated with the service (defined in the query parameter) and can get the keypair which can be used to log in.
 
     It could potentially add a link to the service which would get the credentials in the url (ideally encoded inside the fragment `#` portion for security reasons) so that the user can get signed in by just selecting the handle and getting redirected to the specific service url.
 

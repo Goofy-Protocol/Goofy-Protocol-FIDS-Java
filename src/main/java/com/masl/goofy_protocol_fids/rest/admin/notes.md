@@ -1,6 +1,6 @@
 
 ## Admin API
-These API Endpoints should only be accessible by signed requests which are authorized to be an administrator of the FIS.
+These API Endpoints should only be accessible by signed requests which are authorized to be an administrator of the FIDS.
 
 They do not need to 100% implement all the Endpoints by the spec but it would make sense to have these endpoints. (Especially if using a general (statically hosted/local) client)
 
@@ -41,7 +41,7 @@ View Services that are used, maybe some stats, have a blocklist of server.
 ### Stats
 Stats for user and service access and storage quotas.
 
-Setting the total FIS storage quota
+Setting the total FIDS storage quota
 
 
 ### Backup

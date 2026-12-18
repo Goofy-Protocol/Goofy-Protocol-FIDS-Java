@@ -5,7 +5,7 @@ import com.masl.goofy_protocol_core.crypto.isolated.symm.SymmCryptoType;
 import com.masl.goofy_protocol_fids.auth.GoofyAuthUser;
 import com.masl.goofy_protocol_fids.dto.request.GeneralReportDto;
 import com.masl.goofy_protocol_fids.dto.response.GeneralInfoDto;
-import com.masl.goofy_protocol_fids.exception.base.swagger.FisEndpoint;
+import com.masl.goofy_protocol_fids.exception.base.swagger.FidsEndpoint;
 import com.masl.goofy_protocol_fids.properties.GeneralProperties;
 import com.masl.goofy_protocol_fids.service.GeneralReportService;
 import com.masl.goofy_protocol_fids.test_data.test_dev_prod.TestDataKeypair;
@@ -17,8 +17,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Arrays;
 
 @RestController
-@RequestMapping("/fis-api/general")
-@Tag(name = "General", description = "General Endpoints regarding the FIS")
+@RequestMapping("/fids-api/general")
+@Tag(name = "General", description = "General Endpoints regarding the FIDS")
 public class GeneralEndpoint {
     private final GeneralProperties generalProperties;
     private final GeneralReportService generalReportService;
@@ -31,13 +31,13 @@ public class GeneralEndpoint {
     }
 
     @GetMapping("/status")
-    @FisEndpoint(summary = "Get the Status of the FIS Backend. Mostly just `XYZ is running!`")
+    @FidsEndpoint(summary = "Get the Status of the FIDS Backend. Mostly just `XYZ is running!`")
     public String status() {
-        return "FIS Backend is running!";
+        return "FIDS Backend is running!";
     }
 
     @GetMapping("/info")
-    @FisEndpoint(summary = "Get General Information about the FIS Backend", description = "The information includes: the FIS Name, Description, Version, Public Split Key and the supported Asymmetric/Symmetric Crypto Types.")
+    @FidsEndpoint(summary = "Get General Information about the FIDS Backend", description = "The information includes: the FIDS Name, Description, Version, Public Split Key and the supported Asymmetric/Symmetric Crypto Types.")
     public GeneralInfoDto info() {
         return new GeneralInfoDto(
                 generalProperties.getFrontendUrl(),
@@ -54,14 +54,14 @@ public class GeneralEndpoint {
     }
 
     @GetMapping("/contact")
-    @FisEndpoint(summary = "Get Contact Information for the Instance Owner. Can be signed by the user")
+    @FidsEndpoint(summary = "Get Contact Information for the Instance Owner. Can be signed by the user")
     public String contact() {
         return generalProperties.getContact();
     }
 
     // TODO: Rate Limit
     @PostMapping("/report")
-    @FisEndpoint(summary = "Report a General Issue to the Instance Owner. Can be signed by the user")
+    @FidsEndpoint(summary = "Report a General Issue to the Instance Owner. Can be signed by the user")
     public void report(@Valid @RequestBody GeneralReportDto report, @AuthenticationPrincipal GoofyAuthUser auth) {
         String optHandle = auth != null ? auth.getHandle() : null;
         generalReportService.submitReport(report, optHandle);

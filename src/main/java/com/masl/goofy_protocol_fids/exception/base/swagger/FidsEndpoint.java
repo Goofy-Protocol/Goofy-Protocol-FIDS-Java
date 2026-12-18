@@ -9,7 +9,7 @@ import java.lang.annotation.*;
 @Retention(RetentionPolicy.RUNTIME)
 @Documented
 @Operation
-public @interface FisEndpoint {
+public @interface FidsEndpoint {
     String summary() default "";
     String description() default "";
 }

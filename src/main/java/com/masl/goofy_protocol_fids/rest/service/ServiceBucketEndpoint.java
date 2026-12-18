@@ -7,7 +7,7 @@ import com.masl.goofy_protocol_fids.dto.both.ServiceBucketPermissionDto;
 import com.masl.goofy_protocol_fids.dto.response.ServiceBucketQuotasDto;
 import com.masl.goofy_protocol_fids.entity.ServiceBucketEntry;
 import com.masl.goofy_protocol_fids.entity.ServiceEntry;
-import com.masl.goofy_protocol_fids.exception.base.swagger.FisEndpoint;
+import com.masl.goofy_protocol_fids.exception.base.swagger.FidsEndpoint;
 import com.masl.goofy_protocol_fids.exception.client.ServiceBucketNotFound;
 import com.masl.goofy_protocol_fids.exception.client.ServiceBucketPermsInvalid;
 import com.masl.goofy_protocol_fids.exception.client.ServiceBucketQuotaExceeded;
@@ -38,7 +38,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/fis-api/service-bucket")
+@RequestMapping("/fids-api/service-bucket")
 @Tag(name = "Service Bucket Access", description = "Endpoints related to accessing Buckets and their contents. <br>Important Note: These Endpoints need to be signed/access using the Identity Keypair, not the User.")
 public class ServiceBucketEndpoint {
     private final ServiceBucketEntryRepository bucketEntryRepository;
@@ -60,7 +60,7 @@ public class ServiceBucketEndpoint {
     // Get Full Bucket Permissions (Read Access, Write Access, ...)
     @GetMapping("/{serviceUuid}/perms")
     @PreAuthorize("hasRole('ROLE_REGISTERED_IDENTITY') and not hasRole('ROLE_REGISTERED_USER')")
-    @FisEndpoint(summary = "Gets the Bucket Permissions", description = "Gets the full Bucket Permission Lists, for now a List of Read and Write Access Permissions. <br>Consists of a List of Strings (handles of the identities with Access) <br>Additionally, readAccess can have an entry with just a \"*\" which makes the Bucket publicly visible by default.")
+    @FidsEndpoint(summary = "Gets the Bucket Permissions", description = "Gets the full Bucket Permission Lists, for now a List of Read and Write Access Permissions. <br>Consists of a List of Strings (handles of the identities with Access) <br>Additionally, readAccess can have an entry with just a \"*\" which makes the Bucket publicly visible by default.")
     public ServiceBucketPermissionDto getBucketPermissions(@PathVariable String serviceUuid, @AuthenticationPrincipal GoofyAuthUser auth) throws ServiceEntryNotFound {
         ServiceEntry entry = findServiceEntry(auth.getHandle(), serviceUuid);
         // No extra Permission Checks needed
@@ -75,7 +75,7 @@ public class ServiceBucketEndpoint {
     // Set Full Bucket Permissions (Read Access, Write Access, ...)
     @PutMapping("/{serviceUuid}/perms")
     @PreAuthorize("hasRole('ROLE_REGISTERED_IDENTITY') and not hasRole('ROLE_REGISTERED_USER')")
-    @FisEndpoint(summary = "Sets the Bucket Permissions", description = "Sets the full Bucket Permission Lists, for now a List of Read and Write Access Permissions. <br>Consists of a List of Strings (handles of the identities with Access) <br>Additionally, readAccess can have an entry with just a \"*\" which makes the Bucket publicly visible by default.")
+    @FidsEndpoint(summary = "Sets the Bucket Permissions", description = "Sets the full Bucket Permission Lists, for now a List of Read and Write Access Permissions. <br>Consists of a List of Strings (handles of the identities with Access) <br>Additionally, readAccess can have an entry with just a \"*\" which makes the Bucket publicly visible by default.")
     public void setBucketPermissions(@PathVariable String serviceUuid, @Valid @RequestBody ServiceBucketPermissionDto permDto, @AuthenticationPrincipal GoofyAuthUser auth) throws ServiceEntryNotFound, ServiceBucketPermsInvalid {
         ServiceEntry entry = findServiceEntry(auth.getHandle(), serviceUuid);
         BaseQuotaProperties userQuotas = getServiceEntryQuotas(entry);
@@ -100,7 +100,7 @@ public class ServiceBucketEndpoint {
     // Get Bucket Quota and Stats (Count & Size)
     @GetMapping("/{idHandle}/{serviceUuid}/quotas")
     @PreAuthorize("hasRole('ROLE_OUTSIDE_ENTITY')")
-    @FisEndpoint(summary = "Gets the Bucket Quotas and Stats", description = "Gets the Bucket Quotas and Stats (Count & Size).")
+    @FidsEndpoint(summary = "Gets the Bucket Quotas and Stats", description = "Gets the Bucket Quotas and Stats (Count & Size).")
     public ServiceBucketQuotasDto getBucketQuotas(@PathVariable String idHandle, @PathVariable String serviceUuid, @AuthenticationPrincipal GoofyAuthUser auth) throws ServiceEntryNotFound {
         ServiceEntry entry = findServiceEntry(idHandle, serviceUuid);
         checkServiceEntryReadPermissions(entry, auth);
@@ -190,7 +190,7 @@ public class ServiceBucketEndpoint {
     // Upload Bucket Entry (Default, no UUID) (will be private by default)
     @PostMapping("/{idHandle}/{serviceUuid}/upload")
     @PreAuthorize("hasRole('ROLE_OUTSIDE_ENTITY')")
-    @FisEndpoint(summary = "Uploads a Bucket Entry", description = "Upload Bucket Entry (Default, no UUID) (will be private by default). <br>The data should be raw bytes in the POST Body + A `Content-Type` Header + A `X-Filename` Header + An (optional) `X-Cache-Duration` Header (With the String Value of the Enum). <br>Returns the ServiceBucketEntryDto.")
+    @FidsEndpoint(summary = "Uploads a Bucket Entry", description = "Upload Bucket Entry (Default, no UUID) (will be private by default). <br>The data should be raw bytes in the POST Body + A `Content-Type` Header + A `X-Filename` Header + An (optional) `X-Cache-Duration` Header (With the String Value of the Enum). <br>Returns the ServiceBucketEntryDto.")
     public ServiceBucketEntryDto uploadRandomBucketEntry(@PathVariable String idHandle, @PathVariable String serviceUuid, @RequestBody byte[] body, @RequestHeader(name = "Content-Type") String contentType, @RequestHeader(name = "X-Filename") String filename, @RequestHeader(name = "X-Cache-Duration", required = false) CacheDuration cacheDuration, @AuthenticationPrincipal GoofyAuthUser auth) throws ServiceEntryNotFound, ServiceBucketFileError, ServiceBucketQuotaExceeded {
         return uploadBucketEntry(idHandle, serviceUuid, UUID.randomUUID().toString(), filename, cacheDuration, auth, body, contentType);
     }
@@ -199,7 +199,7 @@ public class ServiceBucketEndpoint {
     // Upload/Update Bucket Entry (UUID Set) (will be private by default)
     @PostMapping("/{idHandle}/{serviceUuid}/upload/{fileUuid}")
     @PreAuthorize("hasRole('ROLE_OUTSIDE_ENTITY')")
-    @FisEndpoint(summary = "Uploads/Updates a Bucket Entry with a specific UUID", description = "Upload Bucket Entry using a UUID (will be private by default). <br>The data should be raw bytes in the POST Body + A `Content-Type` Header + An (optional) `X-Filename` Header. <br>Returns the ServiceBucketEntryDto.")
+    @FidsEndpoint(summary = "Uploads/Updates a Bucket Entry with a specific UUID", description = "Upload Bucket Entry using a UUID (will be private by default). <br>The data should be raw bytes in the POST Body + A `Content-Type` Header + An (optional) `X-Filename` Header. <br>Returns the ServiceBucketEntryDto.")
     public ServiceBucketEntryDto uploadUuidBucketEntry(@PathVariable String idHandle, @PathVariable String serviceUuid, @PathVariable String fileUuid, @RequestBody byte[] body, @RequestHeader(name = "Content-Type") String contentType, @RequestHeader(name = "X-Filename", required = false) String filename, @AuthenticationPrincipal GoofyAuthUser auth) throws ServiceEntryNotFound, ServiceBucketFileError, ServiceBucketQuotaExceeded {
         return uploadBucketEntry(idHandle, serviceUuid, fileUuid, filename, null, auth, body, contentType);
     }
@@ -207,7 +207,7 @@ public class ServiceBucketEndpoint {
     // Get Bucket Entry Config (Content-Type, Read Access, Write Access, Size, Timestamp, ...)
     @GetMapping("/{idHandle}/{serviceUuid}/entry/{fileUuid}")
     @PreAuthorize("hasRole('ROLE_OUTSIDE_ENTITY')")
-    @FisEndpoint(summary = "Gets a Bucket Entry", description = "Get the Bucket Entry for a specific File UUID")
+    @FidsEndpoint(summary = "Gets a Bucket Entry", description = "Get the Bucket Entry for a specific File UUID")
     public ServiceBucketEntryDto getBucketEntry(@PathVariable String idHandle, @PathVariable String serviceUuid, @PathVariable String fileUuid, @AuthenticationPrincipal GoofyAuthUser auth) throws ServiceEntryNotFound, ServiceBucketNotFound {
         ServiceEntry entry = findServiceEntry(idHandle, serviceUuid);
         ServiceBucketEntry bucketEntry = findServiceBucketEntry(idHandle, fileUuid);
@@ -220,7 +220,7 @@ public class ServiceBucketEndpoint {
     // Set Bucket Entry Config (Content-Type, Read Access, Write Access, ...)
     @PutMapping("/{idHandle}/{serviceUuid}/entry/{fileUuid}")
     @PreAuthorize("hasRole('ROLE_OUTSIDE_ENTITY')")
-    @FisEndpoint(summary = "Sets a Bucket Entry", description = "Set the Bucket Entry for a specific File UUID. <br>To be more specific the `Content-Type` and Permissions")
+    @FidsEndpoint(summary = "Sets a Bucket Entry", description = "Set the Bucket Entry for a specific File UUID. <br>To be more specific the `Content-Type` and Permissions")
     public void setBucketEntry(@PathVariable String idHandle, @PathVariable String serviceUuid, @PathVariable String fileUuid, @Valid @RequestBody ServiceBucketEntryDto entryDto, @AuthenticationPrincipal GoofyAuthUser auth) throws ServiceEntryNotFound, ServiceBucketNotFound {
         ServiceEntry entry = findServiceEntry(idHandle, serviceUuid);
         ServiceBucketEntry bucketEntry = findServiceBucketEntry(idHandle, fileUuid);
@@ -247,7 +247,7 @@ public class ServiceBucketEndpoint {
     // Delete Bucket Entry
     @DeleteMapping("/{idHandle}/{serviceUuid}/entry/{fileUuid}")
     @PreAuthorize("hasRole('ROLE_OUTSIDE_ENTITY')")
-    @FisEndpoint(summary = "Deletes a Bucket Entry", description = "Deletes a Bucket Entry based on a specific File UUID")
+    @FidsEndpoint(summary = "Deletes a Bucket Entry", description = "Deletes a Bucket Entry based on a specific File UUID")
     public void deleteBucketEntry(@PathVariable String idHandle, @PathVariable String serviceUuid, @PathVariable String fileUuid, @AuthenticationPrincipal GoofyAuthUser auth) throws ServiceEntryNotFound, ServiceBucketNotFound {
         ServiceEntry entry = findServiceEntry(idHandle, serviceUuid);
         ServiceBucketEntry bucketEntry = findServiceBucketEntry(idHandle, fileUuid);
@@ -261,7 +261,7 @@ public class ServiceBucketEndpoint {
     // Get All Bucket Entries
     @GetMapping("/{idHandle}/{serviceUuid}/entry")
     @PreAuthorize("hasRole('ROLE_OUTSIDE_ENTITY')")
-    @FisEndpoint(summary = "Gets all Bucket Entries", description = "Get all Bucket Entries")
+    @FidsEndpoint(summary = "Gets all Bucket Entries", description = "Get all Bucket Entries")
     public List<ServiceBucketEntryDto> getAllBucketEntries(@PathVariable String idHandle, @PathVariable String serviceUuid, @AuthenticationPrincipal GoofyAuthUser auth) throws ServiceEntryNotFound {
         ServiceEntry entry = findServiceEntry(idHandle, serviceUuid);
         checkServiceEntryReadPermissions(entry, auth);
@@ -272,7 +272,7 @@ public class ServiceBucketEndpoint {
     // Get Bucket Entry Data
     @GetMapping("/{idHandle}/{serviceUuid}/content/{fileUuid}")
     @PreAuthorize("hasRole('ROLE_OUTSIDE_ENTITY')")
-    @FisEndpoint(summary = "Gets the Bucket Entry Content", description = "Get the Raw Content of a Bucket Entry with a specific File UUID")
+    @FidsEndpoint(summary = "Gets the Bucket Entry Content", description = "Get the Raw Content of a Bucket Entry with a specific File UUID")
     public ResponseEntity<StreamingResponseBody> getBucketEntryContent(@PathVariable String idHandle, @PathVariable String serviceUuid, @PathVariable String fileUuid, @AuthenticationPrincipal GoofyAuthUser auth) throws ServiceEntryNotFound, ServiceBucketNotFound {
         ServiceEntry entry = findServiceEntry(idHandle, serviceUuid);
         ServiceBucketEntry bucketEntry = findServiceBucketEntry(idHandle, fileUuid);

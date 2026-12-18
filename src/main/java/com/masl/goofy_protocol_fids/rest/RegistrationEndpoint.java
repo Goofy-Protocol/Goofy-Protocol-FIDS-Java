@@ -3,7 +3,7 @@ package com.masl.goofy_protocol_fids.rest;
 import com.masl.goofy_protocol_fids.auth.GoofyAuthUser;
 import com.masl.goofy_protocol_fids.dto.request.RegistrationRequestDto;
 import com.masl.goofy_protocol_fids.dto.response.RegisterStatusDto;
-import com.masl.goofy_protocol_fids.exception.base.swagger.FisEndpoint;
+import com.masl.goofy_protocol_fids.exception.base.swagger.FidsEndpoint;
 import com.masl.goofy_protocol_fids.exception.client.HandleAlreadyRegistered;
 import com.masl.goofy_protocol_fids.exception.client.InvalidRegisterCode;
 import com.masl.goofy_protocol_fids.exception.client.RegistrationCodeAlreadyUsed;
@@ -17,7 +17,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/fis-api/register")
+@RequestMapping("/fids-api/register")
 @Tag(name = "Registration", description = "Endpoints relating to the Registration of Users")
 public class RegistrationEndpoint {
     private final RegisterProperties registerProperties;
@@ -31,7 +31,7 @@ public class RegistrationEndpoint {
     // TODO: Rate Limit
     @PostMapping
     @PreAuthorize("hasRole('ROLE_OUTSIDE_ENTITY')")
-    @FisEndpoint(summary = "Attempt Registration", description = "To register, a registration code is required. The request needs to be signed with the keypair that wants to register.")
+    @FidsEndpoint(summary = "Attempt Registration", description = "To register, a registration code is required. The request needs to be signed with the keypair that wants to register.")
     public String register(@Valid @RequestBody String code, @AuthenticationPrincipal GoofyAuthUser auth) throws RegistrationNotAllowed, InvalidRegisterCode, HandleAlreadyRegistered, RegistrationCodeAlreadyUsed {
         if (!registerProperties.getRegistrationsAllowed())
             throw new RegistrationNotAllowed();
@@ -41,7 +41,7 @@ public class RegistrationEndpoint {
     }
 
     @GetMapping("/status")
-    @FisEndpoint(summary = "Get the Registration Status (Are Registrations allowed? How do they get checked?)")
+    @FidsEndpoint(summary = "Get the Registration Status (Are Registrations allowed? How do they get checked?)")
     public RegisterStatusDto registrationsAllowed() {
         return new RegisterStatusDto(
                 registerProperties.getRegistrationsAllowed(),
@@ -50,7 +50,7 @@ public class RegistrationEndpoint {
     }
 
     @GetMapping("/valid")
-    @FisEndpoint(summary = "Check if a Registration Code is Valid without using it")
+    @FidsEndpoint(summary = "Check if a Registration Code is Valid without using it")
     public boolean isRegistrationCodeValid(@RequestParam String code) {
         if (!registerProperties.getRegistrationsAllowed())
             return false;
@@ -61,7 +61,7 @@ public class RegistrationEndpoint {
     // TODO: Rate Limit
     @PostMapping("/request")
     @PreAuthorize("hasRole('ROLE_OUTSIDE_ENTITY')")
-    @FisEndpoint(summary = "Request a Registration Code.", description = "You will either be manually contacted by a person or an automated system might send you an email/etc.")
+    @FidsEndpoint(summary = "Request a Registration Code.", description = "You will either be manually contacted by a person or an automated system might send you an email/etc.")
     public void requestRegistrationCode(@Valid @RequestBody RegistrationRequestDto requestDto, @AuthenticationPrincipal GoofyAuthUser auth) throws RegistrationNotAllowed {
         if (!registerProperties.getRegistrationsAllowed())
             throw new RegistrationNotAllowed();

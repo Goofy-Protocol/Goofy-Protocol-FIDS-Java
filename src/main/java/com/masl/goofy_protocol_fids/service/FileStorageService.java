@@ -28,7 +28,7 @@ public class FileStorageService {
     public FileStorageService(StorageProperties storageProperties) throws IOException {
         this.storageProperties = storageProperties;
         if (storageProperties.getUseTempDir()) {
-            potentialTempPath = System.getProperty("java.io.tmpdir") + "/goofy-fis-" + UUID.randomUUID();
+            potentialTempPath = System.getProperty("java.io.tmpdir") + "/goofy-fids-" + UUID.randomUUID();
             userDbPath = Path.of(potentialTempPath, storageProperties.getBaseUserDatabasesPath());
             userBucketPath = Path.of(potentialTempPath, storageProperties.getBaseUserBucketsPath());
         } else {

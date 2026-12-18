@@ -12,7 +12,7 @@ import com.masl.goofy_protocol_fids.dto.response.ServiceTableQueryResultDto;
 import com.masl.goofy_protocol_fids.dto.response.ServiceTableQuotasDto;
 import com.masl.goofy_protocol_fids.entity.ServiceEntry;
 import com.masl.goofy_protocol_fids.entity.ServiceTableEntry;
-import com.masl.goofy_protocol_fids.exception.base.swagger.FisEndpoint;
+import com.masl.goofy_protocol_fids.exception.base.swagger.FidsEndpoint;
 import com.masl.goofy_protocol_fids.exception.client.*;
 import com.masl.goofy_protocol_fids.exception.server.ServiceTableLocked;
 import com.masl.goofy_protocol_fids.exception.server.ServiceTableSqlError;
@@ -35,7 +35,7 @@ import java.time.Instant;
 import java.util.*;
 
 @RestController
-@RequestMapping("/fis-api/service-table")
+@RequestMapping("/fids-api/service-table")
 @Tag(name = "Service Table Access", description = "Endpoints related to accessing Tables.")
 public class ServiceTableEndpoint {
     private final ServiceTableEntryRepository tableEntryRepository;
@@ -61,7 +61,7 @@ public class ServiceTableEndpoint {
     // Get DB Quota and Stats (Count & Size)
     @GetMapping("/{idHandle}/{serviceUuid}/quotas")
     @PreAuthorize("hasRole('ROLE_OUTSIDE_ENTITY')")
-    @FisEndpoint(summary = "Gets the DB Quotas and Stats", description = "Gets the DB Quotas and Stats (Count & Size).")
+    @FidsEndpoint(summary = "Gets the DB Quotas and Stats", description = "Gets the DB Quotas and Stats (Count & Size).")
     public ServiceDbQuotasDto getDbQuotas(@PathVariable String idHandle, @PathVariable String serviceUuid, @AuthenticationPrincipal GoofyAuthUser auth) throws ServiceEntryNotFound {
         ServiceEntry entry = findServiceEntry(idHandle, serviceUuid);
         checkServiceEntryAccessPermissions(entry, auth);
@@ -105,7 +105,7 @@ public class ServiceTableEndpoint {
 
     @GetMapping("/{idHandle}/{serviceUuid}/quotas/{tableUuid}")
     @PreAuthorize("hasRole('ROLE_OUTSIDE_ENTITY')")
-    @FisEndpoint(summary = "Gets the Table Quotas and Stats", description = "Gets the Table Quotas and Stats (Count & Size).")
+    @FidsEndpoint(summary = "Gets the Table Quotas and Stats", description = "Gets the Table Quotas and Stats (Count & Size).")
     public ServiceTableQuotasDto getTableQuotasEntry(@PathVariable String idHandle, @PathVariable String serviceUuid, @PathVariable String tableUuid, @AuthenticationPrincipal GoofyAuthUser auth) throws ServiceEntryNotFound, ServiceTableNotFound, ServiceTableSqlError {
         ServiceEntry entry = findServiceEntry(idHandle, serviceUuid);
         ServiceTableEntry tableEntry = findServiceTableEntry(idHandle, tableUuid);
@@ -148,7 +148,7 @@ public class ServiceTableEndpoint {
     // Get Table Entry Config (Name, Read Access, Write Access, Size, Timestamp, Columns, Schema Version, Row Count, ...)
     @GetMapping("/{idHandle}/{serviceUuid}/entry/{tableUuid}")
     @PreAuthorize("hasRole('ROLE_OUTSIDE_ENTITY')")
-    @FisEndpoint(summary = "Gets a Table Entry", description = "Get the Table Entry for a specific Table UUID")
+    @FidsEndpoint(summary = "Gets a Table Entry", description = "Get the Table Entry for a specific Table UUID")
     public ServiceTableEntryDto getTableEntry(@PathVariable String idHandle, @PathVariable String serviceUuid, @PathVariable String tableUuid, @RequestHeader(name = "X-Lock-Token", required = false) String lockToken, @AuthenticationPrincipal GoofyAuthUser auth) throws ServiceEntryNotFound, ServiceTableNotFound, ServiceTableLockInvalid, ServiceTableSqlError, ServiceTableLocked {
         tableLockService.checkLockServiceTableEntry(serviceUuid, tableUuid, lockToken, true, false);
         ServiceEntry entry = findServiceEntry(idHandle, serviceUuid);
@@ -162,7 +162,7 @@ public class ServiceTableEndpoint {
     // Set Table Entry Config (Name, Read Access, Write Access, Schema Version, Columns, ...)
     @PutMapping("/{idHandle}/{serviceUuid}/entry/{tableUuid}")
     @PreAuthorize("hasRole('ROLE_OUTSIDE_ENTITY')")
-    @FisEndpoint(summary = "Sets a Table Entry", description = "Set the Table Entry for a specific Table UUID. <br>Note: The Columns can only be changed if the schema version provided is larger and provides default values for new non-null columns. <br>Also keep in mind that renaming a column acts as deleting the old column and adding a new one, leading to potential data loss if done carelessly!")
+    @FidsEndpoint(summary = "Sets a Table Entry", description = "Set the Table Entry for a specific Table UUID. <br>Note: The Columns can only be changed if the schema version provided is larger and provides default values for new non-null columns. <br>Also keep in mind that renaming a column acts as deleting the old column and adding a new one, leading to potential data loss if done carelessly!")
     public ServiceTableEntryDto setTableEntry(@PathVariable String idHandle, @PathVariable String serviceUuid, @PathVariable String tableUuid, @Valid @RequestBody ServiceTableEntryDto entryDto, @RequestHeader(name = "X-Lock-Token", required = false) String lockToken, @AuthenticationPrincipal GoofyAuthUser auth) throws ServiceEntryNotFound, ServiceTableNotFound, ServiceTableLockInvalid, ServiceTableInvalidMigration, ServiceTableQuotaExceeded, ServiceTableSqlError, ServiceTableLocked {
         tableLockService.checkLockServiceTableEntry(serviceUuid, tableUuid, lockToken, false, true); // TODO: Potentially remove or separate read write from metadata read write
         ServiceEntry entry = findServiceEntry(idHandle, serviceUuid);
@@ -236,7 +236,7 @@ public class ServiceTableEndpoint {
     // Delete Table Entry
     @DeleteMapping("/{idHandle}/{serviceUuid}/entry/{tableUuid}")
     @PreAuthorize("hasRole('ROLE_OUTSIDE_ENTITY')")
-    @FisEndpoint(summary = "Deletes a Table Entry", description = "Deletes a Table Entry based on a specific Table UUID")
+    @FidsEndpoint(summary = "Deletes a Table Entry", description = "Deletes a Table Entry based on a specific Table UUID")
     public void deleteTableEntry(@PathVariable String idHandle, @PathVariable String serviceUuid, @PathVariable String tableUuid, @RequestHeader(name = "X-Lock-Token", required = false) String lockToken, @AuthenticationPrincipal GoofyAuthUser auth) throws ServiceEntryNotFound, ServiceTableLockInvalid, ServiceTableNotFound, ServiceTableLocked {
         tableLockService.checkLockServiceTableEntry(serviceUuid, tableUuid, lockToken, false, true);
         ServiceEntry entry = findServiceEntry(idHandle, serviceUuid);
@@ -251,7 +251,7 @@ public class ServiceTableEndpoint {
     // Get All Table Entries
     @GetMapping("/{idHandle}/{serviceUuid}/entry")
     @PreAuthorize("hasRole('ROLE_OUTSIDE_ENTITY')")
-    @FisEndpoint(summary = "Gets all Table Entries", description = "Get all Table Entries")
+    @FidsEndpoint(summary = "Gets all Table Entries", description = "Get all Table Entries")
     public List<ServiceTableEntryDto> getAllTableEntries(@PathVariable String idHandle, @PathVariable String serviceUuid, @AuthenticationPrincipal GoofyAuthUser auth) throws ServiceEntryNotFound, ServiceTableSqlError {
         ServiceEntry entry = findServiceEntry(idHandle, serviceUuid);
         checkServiceEntryAccessPermissions(entry, auth);
@@ -267,7 +267,7 @@ public class ServiceTableEndpoint {
     // Lock Table Entry
     @PostMapping("/{idHandle}/{serviceUuid}/lock/{tableUuid}")
     @PreAuthorize("hasRole('ROLE_OUTSIDE_ENTITY')")
-    @FisEndpoint(summary = "Lock a Table Entry", description = "Locks a Table Entry based on a specific Table UUID and specific permissions (read / write) and returns the Lock Token. <br>Locks should be unlocked when you're done using them, but they can also time out after a maximum duration, you can check it in the Quotas.")
+    @FidsEndpoint(summary = "Lock a Table Entry", description = "Locks a Table Entry based on a specific Table UUID and specific permissions (read / write) and returns the Lock Token. <br>Locks should be unlocked when you're done using them, but they can also time out after a maximum duration, you can check it in the Quotas.")
     public String lockTableEntry(@PathVariable String idHandle, @PathVariable String serviceUuid, @PathVariable String tableUuid, @RequestParam Boolean readLock, @RequestParam Boolean writeLock, @AuthenticationPrincipal GoofyAuthUser auth) throws ServiceEntryNotFound, ServiceTableLockInvalid, ServiceTableNotFound, ServiceTableLockRequestInvalid, ServiceTableLocked {
         tableLockService.checkLockServiceTableEntry(serviceUuid, tableUuid, null, readLock, writeLock);
         ServiceEntry entry = findServiceEntry(idHandle, serviceUuid);
@@ -282,7 +282,7 @@ public class ServiceTableEndpoint {
     // Unlock Table Entry
     @PostMapping("/{idHandle}/{serviceUuid}/unlock/{tableUuid}")
     @PreAuthorize("hasRole('ROLE_OUTSIDE_ENTITY')")
-    @FisEndpoint(summary = "Unlock a Table Entry", description = "Unlocks a Table Entry based on a specific Table UUID, the lockToken and the specific permissions (read / write).")
+    @FidsEndpoint(summary = "Unlock a Table Entry", description = "Unlocks a Table Entry based on a specific Table UUID, the lockToken and the specific permissions (read / write).")
     public void unlockTableEntry(@PathVariable String idHandle, @PathVariable String serviceUuid, @PathVariable String tableUuid, @RequestParam Boolean readLock, @RequestParam Boolean writeLock, @RequestHeader(name = "X-Lock-Token") String lockToken, @AuthenticationPrincipal GoofyAuthUser auth) throws ServiceEntryNotFound, ServiceTableLockInvalid, ServiceTableNotFound {
         ServiceEntry entry = findServiceEntry(idHandle, serviceUuid);
         ServiceTableEntry tableEntry = findServiceTableEntry(idHandle, tableUuid);
@@ -297,7 +297,7 @@ public class ServiceTableEndpoint {
     // Create Table Entry (Default, no UUID) (will be private by default)
     @PostMapping("/{idHandle}/{serviceUuid}/entry")
     @PreAuthorize("hasRole('ROLE_OUTSIDE_ENTITY')")
-    @FisEndpoint(summary = "Create a Table Entry", description = "Creates a Table Entry (Default, no UUID) (will be private by default). <br> Tables may only have one primary key currently.")
+    @FidsEndpoint(summary = "Create a Table Entry", description = "Creates a Table Entry (Default, no UUID) (will be private by default). <br> Tables may only have one primary key currently.")
     public ServiceTableEntryDto createTableEntry(@PathVariable String idHandle, @PathVariable String serviceUuid, @Valid @RequestBody ServiceTableEntryDto entryDto, @AuthenticationPrincipal GoofyAuthUser auth) throws ServiceEntryNotFound, ServiceTableQuotaExceeded, ServiceTableEntryInvalid, ServiceTableSqlError {
         ServiceEntry entry = findServiceEntry(idHandle, serviceUuid);
         checkServiceEntryAccessPermissions(entry, auth);
@@ -379,7 +379,7 @@ public class ServiceTableEndpoint {
     // TODO: Rate Limit
     @PostMapping("/{idHandle}/{serviceUuid}/entry/{tableUuid}/rows")
     @PreAuthorize("hasRole('ROLE_OUTSIDE_ENTITY')")
-    @FisEndpoint(summary = "Inserts a Row into a Table Entry", description = "Inserts a Row into a Table Entry based on the provided data. <br> The data must match the table's schema and constraints. <br> The format is just a json object with the keys being the column names and values being the values")
+    @FidsEndpoint(summary = "Inserts a Row into a Table Entry", description = "Inserts a Row into a Table Entry based on the provided data. <br> The data must match the table's schema and constraints. <br> The format is just a json object with the keys being the column names and values being the values")
     public void insertQueryTableEntry(@PathVariable String idHandle, @PathVariable String serviceUuid, @PathVariable String tableUuid, @RequestHeader(name = "X-Lock-Token", required = false) String lockToken, @RequestBody Map<String, Object> insertFields, @AuthenticationPrincipal GoofyAuthUser auth) throws ServiceEntryNotFound, ServiceTableLockInvalid, ServiceTableNotFound, ServiceTableQuotaExceeded, ServiceTableInsertEntryInvalid, ServiceTableSqlError, ServiceTableLocked {
         tableLockService.checkLockServiceTableEntry(serviceUuid, tableUuid, lockToken, false, true);
         ServiceEntry entry = findServiceEntry(idHandle, serviceUuid);
@@ -423,7 +423,7 @@ public class ServiceTableEndpoint {
     // TODO: Rate Limit
     @PostMapping("/{idHandle}/{serviceUuid}/entry/{tableUuid}/rows-bulk")
     @PreAuthorize("hasRole('ROLE_OUTSIDE_ENTITY')")
-    @FisEndpoint(summary = "Bulk Insert Rows into a Table Entry", description = "Inserts multiple Rows into a Table Entry based on the provided data. <br> The data must match the table's schema and constraints. <br>Do keep the Maximum Query Length in mind.")
+    @FidsEndpoint(summary = "Bulk Insert Rows into a Table Entry", description = "Inserts multiple Rows into a Table Entry based on the provided data. <br> The data must match the table's schema and constraints. <br>Do keep the Maximum Query Length in mind.")
     public void insertBulkQueryTableEntry(@PathVariable String idHandle, @PathVariable String serviceUuid, @PathVariable String tableUuid, @RequestHeader(name = "X-Lock-Token", required = false) String lockToken, @Valid @RequestBody TableMultiRowInsertDto insertDto, @AuthenticationPrincipal GoofyAuthUser auth) throws ServiceEntryNotFound, ServiceTableLockInvalid, ServiceTableNotFound, ServiceTableQuotaExceeded, ServiceTableInsertEntryInvalid, ServiceTableSqlError, ServiceTableLocked {
         tableLockService.checkLockServiceTableEntry(serviceUuid, tableUuid, lockToken, false, true);
         ServiceEntry entry = findServiceEntry(idHandle, serviceUuid);
@@ -483,7 +483,7 @@ public class ServiceTableEndpoint {
     // TODO: Rate Limit
     @DeleteMapping("/{idHandle}/{serviceUuid}/entry/{tableUuid}/rows")
     @PreAuthorize("hasRole('ROLE_OUTSIDE_ENTITY')")
-    @FisEndpoint(summary = "Deletes Rows from a Table Entry based on a Query")
+    @FidsEndpoint(summary = "Deletes Rows from a Table Entry based on a Query")
     public Integer deleteQueryTableEntry(@PathVariable String idHandle, @PathVariable String serviceUuid, @PathVariable String tableUuid, @RequestHeader(name = "X-Lock-Token", required = false) String lockToken, @Valid @RequestBody TableBasicQueryDto deleteQuery, @AuthenticationPrincipal GoofyAuthUser auth) throws ServiceEntryNotFound, ServiceTableLockInvalid, ServiceTableNotFound, ServiceTableSqlError, ServiceTableLocked {
         tableLockService.checkLockServiceTableEntry(serviceUuid, tableUuid, lockToken, true, true);
         ServiceEntry entry = findServiceEntry(idHandle, serviceUuid);
@@ -503,7 +503,7 @@ public class ServiceTableEndpoint {
     // TODO: Rate Limit
     @PutMapping("/{idHandle}/{serviceUuid}/entry/{tableUuid}/rows")
     @PreAuthorize("hasRole('ROLE_OUTSIDE_ENTITY')")
-    @FisEndpoint(summary = "Updates Rows from a Table Entry based on a Query")
+    @FidsEndpoint(summary = "Updates Rows from a Table Entry based on a Query")
     public Integer updateQueryTableEntry(@PathVariable String idHandle, @PathVariable String serviceUuid, @PathVariable String tableUuid, @RequestHeader(name = "X-Lock-Token", required = false) String lockToken, @Valid @RequestBody TableUpdateDto updateDto, @AuthenticationPrincipal GoofyAuthUser auth) throws ServiceEntryNotFound, ServiceTableLockInvalid, ServiceTableNotFound, ServiceTableSqlError, ServiceTableQueryInvalid, ServiceTableQuotaExceeded, ServiceTableLocked {
         tableLockService.checkLockServiceTableEntry(serviceUuid, tableUuid, lockToken, false, true);
         ServiceEntry entry = findServiceEntry(idHandle, serviceUuid);
@@ -546,7 +546,7 @@ public class ServiceTableEndpoint {
     // TODO: Rate Limit
     @PostMapping("/{idHandle}/{serviceUuid}/entry/{tableUuid}/query")
     @PreAuthorize("hasRole('ROLE_OUTSIDE_ENTITY')")
-    @FisEndpoint(summary = "Selects data from a Table using a Select Query.", description = "If you set the `colNames` Array to be empty, it will select all Columns.")
+    @FidsEndpoint(summary = "Selects data from a Table using a Select Query.", description = "If you set the `colNames` Array to be empty, it will select all Columns.")
     public ServiceTableQueryResultDto queryTableEntry(@PathVariable String idHandle, @PathVariable String serviceUuid, @PathVariable String tableUuid, @RequestHeader(name = "X-Lock-Token", required = false) String lockToken, @Valid @RequestBody TableSelectDto selectDto, @AuthenticationPrincipal GoofyAuthUser auth) throws ServiceEntryNotFound, ServiceTableLockInvalid, ServiceTableNotFound, ServiceTableQuotaExceeded, ServiceTableQueryInvalid, ServiceTableSqlError, ServiceTableLocked {
         tableLockService.checkLockServiceTableEntry(serviceUuid, tableUuid, lockToken, true, false);
         ServiceEntry entry = findServiceEntry(idHandle, serviceUuid);

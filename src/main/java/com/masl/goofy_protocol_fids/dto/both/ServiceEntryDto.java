@@ -17,6 +17,6 @@ public class ServiceEntryDto {
 
     private String usedService; // The URL or Name of the Service, should be helpful but is optional
 
-    // Will only be set by the FIS
+    // Will only be set by the FIDS
     private String uuid;
 }

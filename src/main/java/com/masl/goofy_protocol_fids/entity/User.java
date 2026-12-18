@@ -11,7 +11,7 @@ import java.time.Instant;
 import java.util.Set;
 
 @Entity
-@Table(name = "fis_user")
+@Table(name = "reg_user")
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter @Setter
@@ -36,7 +36,7 @@ public class User {
     @Column
     private String customFrontendUrl;
 
-    // TODO: Use this somehow. Maybe use it like a lastActivity timestamp to know when a user was last interacting with the FIS
+    // TODO: Use this somehow. Maybe use it like a lastActivity timestamp to know when a user was last interacting with the FIDS
     @Column
     private Instant lastCheck;
 
