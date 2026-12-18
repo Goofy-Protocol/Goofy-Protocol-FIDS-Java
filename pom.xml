@@ -7,7 +7,7 @@
     <name>Goofy Protocol FIDS</name>
     <groupId>com.masl</groupId>
     <artifactId>goofy-protocol-fids</artifactId>
-    <version>0.1.1</version>
+    <version>0.5.1</version>
     <packaging>jar</packaging>
 
     <parent>
