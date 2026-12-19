@@ -1,48 +1,36 @@
 package com.masl.goofy_protocol_fids.auth;
 
+import com.masl.goofy_protocol_commons.auth.BaseGoofyAuth;
+import com.masl.goofy_protocol_commons.auth.BaseGoofyAuthUser;
 import com.masl.goofy_protocol_core.crypto.connected.request.SignedRequest;
 import com.masl.goofy_protocol_fids.config.ROLES;
-import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
 
-public class GoofyAuth implements Authentication {
-    private final List<GrantedAuthority> authorities;
-    private final SignedRequest signedRequest;
+public class GoofyAuth extends BaseGoofyAuth {
     private final boolean isIdentity;
     private final boolean isAdmin;
     private final boolean isUser;
     private final boolean isRestricted;
-    private boolean isAuthenticated;
 
     public GoofyAuth() {
-        signedRequest = null;
+        super();
         isIdentity = false;
         isAdmin = false;
         isUser = false;
         isRestricted = false;
-        authorities = new ArrayList<>();
         isAuthenticated = false;
     }
 
     public GoofyAuth(SignedRequest signedRequest, boolean isIdentity, boolean isUser, boolean isAdmin, boolean isRestricted) {
-        if (signedRequest == null)
-            throw new IllegalArgumentException("SignedRequest cannot be null for authenticated GoofyAuth");
-
-        this.signedRequest = signedRequest;
-        this.isAdmin = isAdmin;
-        this.isUser = isUser;
-        this.isRestricted = isRestricted;
         this.isIdentity = isIdentity;
-        isAuthenticated = true;
-        authorities = new ArrayList<>();
+        this.isUser = isUser;
+        this.isAdmin = isAdmin;
+        this.isRestricted = isRestricted;
 
+        var authorities = new ArrayList<GrantedAuthority>();
         authorities.add(new SimpleGrantedAuthority("ROLE_" + ROLES.OUTSIDE_ENTITY));
         if (isIdentity)
             authorities.add(new SimpleGrantedAuthority("ROLE_" + ROLES.REGISTERED_IDENTITY));
@@ -52,45 +40,12 @@ public class GoofyAuth implements Authentication {
             authorities.add(new SimpleGrantedAuthority("ROLE_" + ROLES.ADMIN));
         if (isRestricted)
             authorities.add(new SimpleGrantedAuthority("ROLE_" + ROLES.RESTRICTED));
+
+        super(signedRequest, authorities);
     }
 
     @Override
-    public @NonNull Collection<? extends GrantedAuthority> getAuthorities() {
-        return new ArrayList<>(authorities);
-    }
-
-    @Override
-    public @Nullable Object getCredentials() {
-        return null;
-    }
-
-    @Override
-    public @Nullable Object getDetails() {
-        return null;
-    }
-
-    @Override
-    public @Nullable Object getPrincipal() {
-        if (signedRequest == null)
-            return null;
-
+    public BaseGoofyAuthUser createAuthUser() {
         return new GoofyAuthUser(signedRequest.handle(), isIdentity, isUser, isAdmin, isRestricted, signedRequest);
-    }
-
-    @Override
-    public boolean isAuthenticated() {
-        return isAuthenticated;
-    }
-
-    @Override
-    public void setAuthenticated(boolean isAuthenticated) throws IllegalArgumentException {
-        this.isAuthenticated = isAuthenticated;
-    }
-
-    @Override
-    public String getName() {
-        if (signedRequest == null)
-            return "GUEST";
-        return signedRequest.handle();
     }
 }

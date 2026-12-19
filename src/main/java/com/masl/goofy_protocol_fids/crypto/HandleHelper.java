@@ -1,9 +1,6 @@
 package com.masl.goofy_protocol_fids.crypto;
 
-import com.masl.goofy_protocol_core.crypto.connected.GenericHandleCrypto;
-import com.masl.goofy_protocol_core.crypto.connected.HandleCrypto;
-import com.masl.goofy_protocol_core.crypto.connected.HandleCryptoHelper;
-import com.masl.goofy_protocol_fids.dto.response.HandleLookupDto;
+import com.masl.goofy_protocol_commons.crypto.SimpleBaseHandleHelper;
 import com.masl.goofy_protocol_fids.entity.CachedKeyHandleEntry;
 import com.masl.goofy_protocol_fids.entity.IdentityStorageEntry;
 import com.masl.goofy_protocol_fids.entity.User;
@@ -11,38 +8,23 @@ import com.masl.goofy_protocol_fids.properties.GeneralProperties;
 import com.masl.goofy_protocol_fids.repository.CachedKeyHandleRepository;
 import com.masl.goofy_protocol_fids.repository.IdentityStorageEntryRepository;
 import com.masl.goofy_protocol_fids.repository.UserRepository;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestClient;
-import org.springframework.web.client.RestClientException;
 
 import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
-@Slf4j
 @Component
-public class HandleHelper implements HandleCryptoHelper {
+public class HandleHelper extends SimpleBaseHandleHelper {
     private final CachedKeyHandleRepository cachedKeyHandleRepository;
     private final UserRepository userRepository;
     private final IdentityStorageEntryRepository identityRepository;
-    private final GeneralProperties generalProperties;
-
-    private final RestClient restClient = RestClient.create();
-    private final String[] supportedFidsProtocols = new String[] { "https://", "http://" };
 
     public HandleHelper(CachedKeyHandleRepository cachedKeyHandleRepository, UserRepository userRepository, IdentityStorageEntryRepository identityRepository, GeneralProperties generalProperties) {
+        super(generalProperties);
         this.cachedKeyHandleRepository = cachedKeyHandleRepository;
         this.userRepository = userRepository;
         this.identityRepository = identityRepository;
-        this.generalProperties = generalProperties;
-    }
-
-    // Load Word List (Currently ~15000 Entries)
-    // Stored in resources/data/handle_words.json
-    @Override
-    synchronized public List<String> loadWordList() {
-        return HandleCrypto.loadWordListFromResources();
     }
 
     @Override
@@ -54,12 +36,6 @@ public class HandleHelper implements HandleCryptoHelper {
                         CachedKeyHandleEntry::getPubSplitKey,
                         CachedKeyHandleEntry::getHandle,
                         (_, b) -> b));
-    }
-
-    @Override
-    public boolean addPersistedKeyToHandleMapping(String pubSplitKey, String handle) {
-        cachedKeyHandleRepository.save(new CachedKeyHandleEntry(pubSplitKey, handle, Instant.now()));
-        return true;
     }
 
     @Override
@@ -78,15 +54,17 @@ public class HandleHelper implements HandleCryptoHelper {
                         IdentityStorageEntry::getHandle,
                         (_, b) -> b)));
 
-
         return resMap;
     }
 
     @Override
-    public String lookupPubSplitKeyForHandleExternally(String handle) {
-        String strippedHandle = GenericHandleCrypto.stripPotentialDomainFromHandle(handle);
-        String optDomain = GenericHandleCrypto.getPotentialDomainFromHandle(handle);
+    public boolean addPersistedKeyToHandleMapping(String pubSplitKey, String handle) {
+        cachedKeyHandleRepository.save(new CachedKeyHandleEntry(pubSplitKey, handle, Instant.now()));
+        return true;
+    }
 
+    @Override
+    public String tryGetPubSplitKeyFromUser(String strippedHandle) {
         // Check internal Storage / DBs for potential Mappings
         User maybeUser = userRepository.findByHandle(strippedHandle);
         if (maybeUser != null)
@@ -96,40 +74,12 @@ public class HandleHelper implements HandleCryptoHelper {
         if (identity != null)
             return identity.getPubSplitKey();
 
-        // Unknown
-        if (optDomain == null)
-            return null;
+        return null;
+    }
 
-        // Avoid potential loop
-        if (generalProperties.getDomain().contains(optDomain) || generalProperties.getUrl().contains(optDomain)) {
-            log.debug("Skipping external lookup for handle {} at domain {} because it is our own domain", strippedHandle, optDomain);
-            return null;
-        }
-
-        // Attempt Look up
-        log.debug("Attempting to look up handle {} at domain {}", strippedHandle, optDomain);
-        for (var protocol : supportedFidsProtocols) {
-            try {
-                // TODO: Disable local IP Addresses / Domains / localhost if not in dev mode
-                HandleLookupDto lookupDto = restClient.get()
-                        .uri(protocol + optDomain + "/fids-api/user/lookup/" + strippedHandle)
-                        .retrieve()
-                        .body(HandleLookupDto.class);
-
-                if (lookupDto != null && lookupDto.getPubKey() != null && !lookupDto.getPubKey().isBlank()) {
-                    log.debug("Successfully looked up handle {} at domain {}: {}", strippedHandle, optDomain, lookupDto.getPubKey());
-                    return lookupDto.getPubKey();
-                } else {
-                    log.warn("Handle {} at domain {} returned no public key", strippedHandle, optDomain);
-                }
-            } catch (RestClientException e) {
-                log.info("Failed to look up handle {} at domain {}: {}", strippedHandle, optDomain, e.getMessage());
-            } catch (Exception e) {
-                log.warn("Unexpected error while looking up handle {} at domain {}: {}", strippedHandle, optDomain, e.getMessage());
-            }
-        }
-
-        // Lookup failed
+    @Override
+    public String tryGetDomainFromCache(String handle) {
+        // Does nothing here
         return null;
     }
 }

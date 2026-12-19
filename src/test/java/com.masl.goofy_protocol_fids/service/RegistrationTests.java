@@ -1,14 +1,14 @@
 package com.masl.goofy_protocol_fids.service;
 
+import com.masl.goofy_protocol_commons.dto.common.request.RegistrationRequestDto;
+import com.masl.goofy_protocol_commons.exception.common.client.HandleAlreadyRegistered;
+import com.masl.goofy_protocol_commons.exception.common.client.InvalidRegisterCode;
 import com.masl.goofy_protocol_core.crypto.connected.HandleCrypto;
 import com.masl.goofy_protocol_core.crypto.connected.request.SignedRequest;
 import com.masl.goofy_protocol_core.crypto.isolated.asymm.GlobAsymmCrypto;
 import com.masl.goofy_protocol_fids.IsolatedHandleHelper;
 import com.masl.goofy_protocol_fids.auth.GoofyAuthUser;
-import com.masl.goofy_protocol_fids.dto.request.RegistrationRequestDto;
 import com.masl.goofy_protocol_fids.entity.User;
-import com.masl.goofy_protocol_fids.exception.client.HandleAlreadyRegistered;
-import com.masl.goofy_protocol_fids.exception.client.InvalidRegisterCode;
 import com.masl.goofy_protocol_fids.IsolatedTestConfig;
 import com.masl.goofy_protocol_fids.repository.UserRepository;
 import org.junit.jupiter.api.Tag;

@@ -1,10 +1,10 @@
 package com.masl.goofy_protocol_fids.rest;
 
-import com.masl.goofy_protocol_fids.dto.request.ServicePublicDataUpdateDto;
+import com.masl.goofy_protocol_commons.dto.fids.request.ServicePublicDataUpdateDto;
 import com.masl.goofy_protocol_fids.entity.IdentityStorageEntry;
 import com.masl.goofy_protocol_fids.entity.User;
-import com.masl.goofy_protocol_fids.exception.base.swagger.FidsEndpoint;
-import com.masl.goofy_protocol_fids.exception.client.IdentityEntryNotFound;
+import com.masl.goofy_protocol_commons.exception.base.swagger.DocEndpoint;
+import com.masl.goofy_protocol_commons.exception.fids.client.IdentityEntryNotFound;
 import com.masl.goofy_protocol_fids.properties.GeneralProperties;
 import com.masl.goofy_protocol_fids.repository.IdentityStorageEntryRepository;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -30,7 +30,7 @@ public class RedirectEndpoint {
     }
 
     @PutMapping("/update-public-identity-entry/{handle}")
-    @FidsEndpoint(summary = "Gets a Link to the Frontend Page to update the Public Service Data of an Identity")
+    @DocEndpoint(summary = "Gets a Link to the Frontend Page to update the Public Service Data of an Identity")
     public String updatePublicIdentityEntryData(@PathVariable String handle, @Valid @RequestBody ServicePublicDataUpdateDto updateData) throws IdentityEntryNotFound {
         // Find Entry
         IdentityStorageEntry entry = identityStorageEntryRepository.findByHandle(handle);

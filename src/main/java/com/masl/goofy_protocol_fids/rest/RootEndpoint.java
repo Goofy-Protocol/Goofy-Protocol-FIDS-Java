@@ -1,6 +1,6 @@
 package com.masl.goofy_protocol_fids.rest;
 
-import com.masl.goofy_protocol_fids.exception.base.swagger.FidsEndpoint;
+import com.masl.goofy_protocol_commons.exception.base.swagger.DocEndpoint;
 import com.masl.goofy_protocol_fids.properties.GeneralProperties;
 import io.swagger.v3.oas.annotations.Hidden;
 import jakarta.servlet.http.HttpServletRequest;
@@ -22,7 +22,7 @@ public class RootEndpoint {
     }
 
     @GetMapping
-    @FidsEndpoint(summary = "Redirects to the Frontend URL (should be static) <br>Also appends the `overrideBackendUrl` automatically, so the Frontend talks to the correct Backend")
+    @DocEndpoint(summary = "Redirects to the Frontend URL (should be static) <br>Also appends the `overrideBackendUrl` automatically, so the Frontend talks to the correct Backend")
     public ResponseEntity<String> index(HttpServletRequest request) {
         // Important due to HTTP/2 potentially reusing the connection even though it is on a different domain, therefore causing an infinite redirection loop!
         if (!generalProperties.getDomainHost().equals(request.getServerName()))

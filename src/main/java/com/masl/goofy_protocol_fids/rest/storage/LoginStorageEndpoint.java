@@ -1,13 +1,13 @@
 package com.masl.goofy_protocol_fids.rest.storage;
 
 import com.masl.goofy_protocol_fids.auth.GoofyAuthUser;
-import com.masl.goofy_protocol_fids.dto.response.LoginStorageEntryDto;
+import com.masl.goofy_protocol_commons.dto.fids.response.LoginStorageEntryDto;
 import com.masl.goofy_protocol_fids.entity.LoginStorageEntry;
 import com.masl.goofy_protocol_fids.entity.User;
-import com.masl.goofy_protocol_fids.exception.base.swagger.FidsEndpoint;
-import com.masl.goofy_protocol_fids.exception.client.LoginEntryAlreadyExists;
-import com.masl.goofy_protocol_fids.exception.client.LoginEntryInvalid;
-import com.masl.goofy_protocol_fids.exception.client.LoginEntryNotFound;
+import com.masl.goofy_protocol_commons.exception.base.swagger.DocEndpoint;
+import com.masl.goofy_protocol_commons.exception.fids.client.LoginEntryAlreadyExists;
+import com.masl.goofy_protocol_commons.exception.fids.client.LoginEntryInvalid;
+import com.masl.goofy_protocol_commons.exception.fids.client.LoginEntryNotFound;
 import com.masl.goofy_protocol_fids.repository.LoginStorageEntryRepository;
 import com.masl.goofy_protocol_fids.repository.UserRepository;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -34,7 +34,7 @@ public class LoginStorageEndpoint {
     // TODO: Rate Limit
     @PostMapping("/{usernameHash}")
     @PreAuthorize("hasRole('ROLE_REGISTERED_USER') and not hasRole('ROLE_RESTRICTED')")
-    @FidsEndpoint(summary = "Sets a Login Entry for a Username Hash", description = "If the Username is available, it deletes all previous Entries by the User/Handle and sets the Login Entry for the Username Hash.<br>The Data will be stored in Plaintext so the User needs to encrypt it!")
+    @DocEndpoint(summary = "Sets a Login Entry for a Username Hash", description = "If the Username is available, it deletes all previous Entries by the User/Handle and sets the Login Entry for the Username Hash.<br>The Data will be stored in Plaintext so the User needs to encrypt it!")
     public void setEntry(@PathVariable String usernameHash, @Valid @RequestBody String encKeypair, @AuthenticationPrincipal GoofyAuthUser auth) throws LoginEntryAlreadyExists, LoginEntryInvalid {
         LoginStorageEntry oldEntry = entryRepository.findByUsernameHash(usernameHash);
         if (oldEntry != null && !oldEntry.getCreatedBy().getHandle().equals(auth.getHandle()))
@@ -58,13 +58,13 @@ public class LoginStorageEndpoint {
 
     @DeleteMapping
     @PreAuthorize("hasRole('ROLE_REGISTERED_USER') and not hasRole('ROLE_RESTRICTED')")
-    @FidsEndpoint(summary = "Deletes all Login Entries for the current User/Handle")
+    @DocEndpoint(summary = "Deletes all Login Entries for the current User/Handle")
     public void deleteEntry(@AuthenticationPrincipal GoofyAuthUser auth) {
         entryRepository.deleteAllByCreatedByHandle(auth.getHandle());
     }
 
     @GetMapping("/{usernameHash}")
-    @FidsEndpoint(summary = "Gets the Entry from a Username Hash")
+    @DocEndpoint(summary = "Gets the Entry from a Username Hash")
     public String getEntry(@PathVariable String usernameHash) throws LoginEntryNotFound {
         LoginStorageEntry entry = entryRepository.findByUsernameHash(usernameHash);
         if (entry == null)
@@ -75,7 +75,7 @@ public class LoginStorageEndpoint {
     // Get All Login Storage Entries
     @GetMapping
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @FidsEndpoint(summary = "Gets all Login Storage Entries")
+    @DocEndpoint(summary = "Gets all Login Storage Entries")
     public List<LoginStorageEntryDto> getAllEntries() {
         return entryRepository.findAll().stream().map(entry -> new LoginStorageEntryDto(
                 entry.getUsernameHash(),
@@ -88,7 +88,7 @@ public class LoginStorageEndpoint {
     // Delete Login Storage Entry
     @DeleteMapping("/{usernameHash}")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @FidsEndpoint(summary = "Deletes a Login Storage Entry by Username Hash")
+    @DocEndpoint(summary = "Deletes a Login Storage Entry by Username Hash")
     public void deleteEntryByUsernameHash(@PathVariable String usernameHash) {
         entryRepository.deleteByUsernameHash(usernameHash);
     }

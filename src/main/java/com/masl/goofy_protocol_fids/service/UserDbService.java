@@ -3,10 +3,10 @@ package com.masl.goofy_protocol_fids.service;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.github.benmanes.caffeine.cache.RemovalCause;
-import com.masl.goofy_protocol_fids.dto.both.ServiceTableEntryDto;
-import com.masl.goofy_protocol_fids.dto.both.TableColumnDto;
-import com.masl.goofy_protocol_fids.dto.request.query.*;
-import com.masl.goofy_protocol_fids.dto.response.ServiceTableQueryResultDto;
+import com.masl.goofy_protocol_commons.dto.fids.both.ServiceTableEntryDto;
+import com.masl.goofy_protocol_commons.dto.fids_query.both.TableColumnDto;
+import com.masl.goofy_protocol_commons.dto.fids_query.request.*;
+import com.masl.goofy_protocol_commons.dto.fids_query.response.TableQueryResultDto;
 import com.masl.goofy_protocol_fids.entity.ServiceEntry;
 import com.masl.goofy_protocol_fids.properties.BaseQuotaProperties;
 import com.masl.goofy_protocol_fids.rest.service.ServiceTableEndpoint;
@@ -564,8 +564,8 @@ public class UserDbService {
         return statement;
     }
 
-    private static ServiceTableQueryResultDto fromResultSet(ResultSet rs, List<TableColumnDto> resultCols, int truncLimit) throws SQLException {
-        ServiceTableQueryResultDto res = new ServiceTableQueryResultDto();
+    private static TableQueryResultDto fromResultSet(ResultSet rs, List<TableColumnDto> resultCols, int truncLimit) throws SQLException {
+        TableQueryResultDto res = new TableQueryResultDto();
         res.setColNames(resultCols.stream().map(TableColumnDto::getColName).toArray(String[]::new));
         res.setColTypes(resultCols.stream().map(TableColumnDto::getType).toArray(TableColumnDto.Type[]::new));
         boolean needTruncation = false;
@@ -593,7 +593,7 @@ public class UserDbService {
         return res;
     }
 
-    public ServiceTableQueryResultDto queryTable(ServiceEntry entry, String tableUuid, TableSelectDto select, BaseQuotaProperties userQuotas) throws SQLException {
+    public TableQueryResultDto queryTable(ServiceEntry entry, String tableUuid, TableSelectDto select, BaseQuotaProperties userQuotas) throws SQLException {
         try (Connection conn = getConnection(entry.getUuid())) {
             String tableName = getDbTableNameFromTableUuid(tableUuid);
 

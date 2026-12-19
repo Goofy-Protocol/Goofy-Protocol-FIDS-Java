@@ -1,18 +1,18 @@
 package com.masl.goofy_protocol_fids.integration.service;
 
+import com.masl.goofy_protocol_commons.dto.fids.both.IdentityStorageEntryDto;
+import com.masl.goofy_protocol_commons.dto.fids.both.ServiceEntryDto;
+import com.masl.goofy_protocol_commons.dto.fids.both.ServiceTableEntryDto;
+import com.masl.goofy_protocol_commons.dto.fids_query.both.TableColumnDto;
+import com.masl.goofy_protocol_commons.dto.fids_query.request.*;
+import com.masl.goofy_protocol_commons.dto.fids_query.response.TableQueryResultDto;
 import com.masl.goofy_protocol_core.crypto.connected.HandleCrypto;
 import com.masl.goofy_protocol_fids.IsolatedHandleHelper;
 import com.masl.goofy_protocol_core.crypto.isolated.asymm.AsymmCrypto;
 import com.masl.goofy_protocol_core.crypto.isolated.asymm.GlobAsymmCrypto;
 import com.masl.goofy_protocol_core.crypto.isolated.symm.GlobSymmCrypto;
 import com.masl.goofy_protocol_fids.IsolatedTestConfig;
-import com.masl.goofy_protocol_fids.dto.both.IdentityStorageEntryDto;
-import com.masl.goofy_protocol_fids.dto.both.ServiceEntryDto;
-import com.masl.goofy_protocol_fids.dto.both.ServiceTableEntryDto;
-import com.masl.goofy_protocol_fids.dto.both.TableColumnDto;
-import com.masl.goofy_protocol_fids.dto.request.query.*;
-import com.masl.goofy_protocol_fids.dto.response.ServiceTableQueryResultDto;
-import com.masl.goofy_protocol_fids.dto.response.ServiceTableQuotasDto;
+import com.masl.goofy_protocol_commons.dto.fids.response.ServiceTableQuotasDto;
 import com.masl.goofy_protocol_fids.properties.BaseQuotaProperties;
 import com.masl.goofy_protocol_fids.repository.IdentityStorageEntryRepository;
 import com.masl.goofy_protocol_fids.repository.ServiceEntryRepository;
@@ -500,7 +500,7 @@ class ServiceTableEntryTests {
 		String queryResStr = performSignedRequestStr(HttpMethod.POST, BASE + "/" + identityHandle + "/" + serviceUuid + "/entry/" + entry.getTableUuid() + "/query", objectMapper.writeValueAsString(query), identity, mvc, handleCrypto)
 				.andExpect(status().isOk())
 				.andReturn().getResponse().getContentAsString();
-		ServiceTableQueryResultDto queryRes = objectMapper.readValue(queryResStr, ServiceTableQueryResultDto.class);
+		TableQueryResultDto queryRes = objectMapper.readValue(queryResStr, TableQueryResultDto.class);
 		assertThat(queryRes).isNotNull();
 		System.out.println("Query result: " + objectMapper.writeValueAsString(queryRes));
 	}
@@ -563,7 +563,7 @@ class ServiceTableEntryTests {
 		String queryResStr = performSignedRequestStr(HttpMethod.POST, BASE + "/" + identityHandle + "/" + serviceUuid + "/entry/" + entry.getTableUuid() + "/query", objectMapper.writeValueAsString(query), identity, mvc, handleCrypto)
 				.andExpect(status().isOk())
 				.andReturn().getResponse().getContentAsString();
-		ServiceTableQueryResultDto queryRes = objectMapper.readValue(queryResStr, ServiceTableQueryResultDto.class);
+		TableQueryResultDto queryRes = objectMapper.readValue(queryResStr, TableQueryResultDto.class);
 		assertThat(queryRes).isNotNull();
 
 		System.out.println("Query result: " + objectMapper.writeValueAsString(queryRes));
@@ -628,7 +628,7 @@ class ServiceTableEntryTests {
 			String queryResStr = performSignedRequestStr(HttpMethod.POST, BASE + "/" + identityHandle + "/" + serviceUuid + "/entry/" + entry.getTableUuid() + "/query", objectMapper.writeValueAsString(query), identity, mvc, handleCrypto)
 					.andExpect(status().isOk())
 					.andReturn().getResponse().getContentAsString();
-			ServiceTableQueryResultDto queryRes = objectMapper.readValue(queryResStr, ServiceTableQueryResultDto.class);
+			TableQueryResultDto queryRes = objectMapper.readValue(queryResStr, TableQueryResultDto.class);
 			assertThat(queryRes).isNotNull();
 			System.out.println("Query result: " + objectMapper.writeValueAsString(queryRes));
 

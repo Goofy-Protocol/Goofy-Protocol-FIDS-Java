@@ -1,10 +1,10 @@
 package com.masl.goofy_protocol_fids.service;
 
 import com.masl.goofy_protocol_fids.entity.ServiceEntry;
-import com.masl.goofy_protocol_fids.exception.client.ServiceEntryNotFound;
-import com.masl.goofy_protocol_fids.exception.client.ServiceTableLockInvalid;
-import com.masl.goofy_protocol_fids.exception.client.ServiceTableLockRequestInvalid;
-import com.masl.goofy_protocol_fids.exception.server.ServiceTableLocked;
+import com.masl.goofy_protocol_commons.exception.fids.client.ServiceEntryNotFound;
+import com.masl.goofy_protocol_commons.exception.fids.client.ServiceTableLockInvalid;
+import com.masl.goofy_protocol_commons.exception.fids.client.ServiceTableLockRequestInvalid;
+import com.masl.goofy_protocol_commons.exception.fids.server.ServiceTableLocked;
 import com.masl.goofy_protocol_fids.properties.BaseQuotaProperties;
 import com.masl.goofy_protocol_fids.repository.ServiceEntryRepository;
 import lombok.extern.slf4j.Slf4j;

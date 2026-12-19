@@ -103,7 +103,7 @@ For now, Errors are split into ClientErrors and ServerErrors, which all use uniq
     }
 }
 ```
-The Error Codes can be found [here](src/main/java/com/masl/goofy_protocol_fids/exception) in the `client` and `server` directories.
+The Error Codes can be found [here](https://github.com/Goofy-Protocol/Goofy-Protocol-Commons-Java/tree/main/src/main/java/com/masl/goofy_protocol_commons/exception/fids) in the `client` and `server` directories.
 
 
 Implementation Guide # TODO

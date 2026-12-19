@@ -1,15 +1,15 @@
 package com.masl.goofy_protocol_fids.rest;
 
+import com.masl.goofy_protocol_commons.exception.common.server.PublicKeyLookupFailed;
 import com.masl.goofy_protocol_core.crypto.connected.GenericHandleCrypto;
 import com.masl.goofy_protocol_fids.auth.GoofyAuthUser;
 import com.masl.goofy_protocol_fids.config.ROLES;
 import com.masl.goofy_protocol_fids.crypto.FidsHandleCrypto;
-import com.masl.goofy_protocol_fids.dto.response.HandleLookupDto;
-import com.masl.goofy_protocol_fids.dto.response.MyUserInfoDto;
+import com.masl.goofy_protocol_commons.dto.fids.response.HandleLookupDto;
+import com.masl.goofy_protocol_commons.dto.fids.response.MyUserInfoDto;
 import com.masl.goofy_protocol_fids.entity.IdentityStorageEntry;
 import com.masl.goofy_protocol_fids.entity.User;
-import com.masl.goofy_protocol_fids.exception.base.swagger.FidsEndpoint;
-import com.masl.goofy_protocol_fids.exception.server.PublicKeyLookupFailed;
+import com.masl.goofy_protocol_commons.exception.base.swagger.DocEndpoint;
 import com.masl.goofy_protocol_fids.properties.GeneralProperties;
 import com.masl.goofy_protocol_fids.repository.IdentityStorageEntryRepository;
 import com.masl.goofy_protocol_fids.repository.UserRepository;
@@ -40,7 +40,7 @@ public class UserEndpoint {
     // Get My User Info (Handle, Public Key, Auth Role, ...)
     @GetMapping("/info")
     @PreAuthorize("hasRole('ROLE_REGISTERED_IDENTITY')")
-    @FidsEndpoint(summary = "Gets Information for the current User", description = "This Endpoint returns information about the current user/identity, including their handle, public key, and authentication role.")
+    @DocEndpoint(summary = "Gets Information for the current User", description = "This Endpoint returns information about the current user/identity, including their handle, public key, and authentication role.")
     public MyUserInfoDto myInfo(@AuthenticationPrincipal GoofyAuthUser auth) {
         if (auth.getUser()) {
             User user = userRepository.findByHandle(auth.getHandle());
@@ -54,7 +54,7 @@ public class UserEndpoint {
 
     // Look Up User / Public Key Info based on Handle (Check if moved)
     @GetMapping("/lookup/{handle}")
-    @FidsEndpoint(summary = "Looks up a User or Identity by Handle", description = "This Endpoint allows you to look up a user or identity by their handle")
+    @DocEndpoint(summary = "Looks up a User or Identity by Handle", description = "This Endpoint allows you to look up a user or identity by their handle")
     public HandleLookupDto lookupUser(@PathVariable String handle) throws PublicKeyLookupFailed {
         String strippedHandle = GenericHandleCrypto.stripPotentialDomainFromHandle(handle);
 
@@ -86,7 +86,7 @@ public class UserEndpoint {
     // TODO: Potentially enforce having done an account-export within 7 days of trying to delete the account to avoid unwanted data loss
     @DeleteMapping("/delete")
     @PreAuthorize("hasRole('ROLE_REGISTERED_USER')")
-    @FidsEndpoint(summary = "Deletes the current User Account", description = "This Endpoint allows a user to delete their account. It will remove all associated data and identities. <br>This is a hard delete, do NOT expect to be able to recover your account without a backup afterwards!")
+    @DocEndpoint(summary = "Deletes the current User Account", description = "This Endpoint allows a user to delete their account. It will remove all associated data and identities. <br>This is a hard delete, do NOT expect to be able to recover your account without a backup afterwards!")
     public void deleteUser(@AuthenticationPrincipal GoofyAuthUser auth) {
         log.info("User {} requested account deletion", auth.getHandle());
         userRepository.deleteByHandle(auth.getHandle());

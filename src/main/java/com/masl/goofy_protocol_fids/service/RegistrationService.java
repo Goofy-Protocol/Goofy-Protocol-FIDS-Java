@@ -1,15 +1,15 @@
 package com.masl.goofy_protocol_fids.service;
 
+import com.masl.goofy_protocol_commons.dto.common.request.RegistrationRequestDto;
+import com.masl.goofy_protocol_commons.exception.common.client.GenericNotFound;
+import com.masl.goofy_protocol_commons.exception.common.client.HandleAlreadyRegistered;
+import com.masl.goofy_protocol_commons.exception.common.client.InvalidRegisterCode;
+import com.masl.goofy_protocol_commons.exception.common.client.RegistrationCodeAlreadyUsed;
 import com.masl.goofy_protocol_fids.auth.GoofyAuthUser;
-import com.masl.goofy_protocol_fids.dto.request.RegistrationRequestDto;
 import com.masl.goofy_protocol_fids.entity.RegistrationCode;
 import com.masl.goofy_protocol_fids.entity.RegistrationRequest;
 import com.masl.goofy_protocol_fids.entity.User;
 import com.masl.goofy_protocol_fids.entity.UserQuotas;
-import com.masl.goofy_protocol_fids.exception.client.GenericNotFound;
-import com.masl.goofy_protocol_fids.exception.client.HandleAlreadyRegistered;
-import com.masl.goofy_protocol_fids.exception.client.InvalidRegisterCode;
-import com.masl.goofy_protocol_fids.exception.client.RegistrationCodeAlreadyUsed;
 import com.masl.goofy_protocol_fids.repository.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

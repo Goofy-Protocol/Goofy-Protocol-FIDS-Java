@@ -1,13 +1,13 @@
 package com.masl.goofy_protocol_fids.integration.storage;
 
+import com.masl.goofy_protocol_commons.dto.fids.both.IdentityStorageEntryDto;
 import com.masl.goofy_protocol_core.crypto.connected.HandleCrypto;
 import com.masl.goofy_protocol_fids.IsolatedHandleHelper;
 import com.masl.goofy_protocol_core.crypto.isolated.asymm.AsymmCrypto;
 import com.masl.goofy_protocol_core.crypto.isolated.asymm.GlobAsymmCrypto;
 import com.masl.goofy_protocol_core.crypto.isolated.symm.GlobSymmCrypto;
 import com.masl.goofy_protocol_fids.IsolatedTestConfig;
-import com.masl.goofy_protocol_fids.dto.both.IdentityStorageEntryDto;
-import com.masl.goofy_protocol_fids.dto.response.MyIdentityEntryQuotasDto;
+import com.masl.goofy_protocol_commons.dto.fids.response.MyIdentityEntryQuotasDto;
 import com.masl.goofy_protocol_fids.properties.BaseQuotaProperties;
 import com.masl.goofy_protocol_fids.repository.IdentityStorageEntryRepository;
 import com.masl.goofy_protocol_fids.test_data.test_only.TestDataUser;

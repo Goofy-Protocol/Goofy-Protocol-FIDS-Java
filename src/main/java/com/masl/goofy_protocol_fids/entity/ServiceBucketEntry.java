@@ -1,6 +1,6 @@
 package com.masl.goofy_protocol_fids.entity;
 
-import com.masl.goofy_protocol_fids.config.CacheDuration;
+import com.masl.goofy_protocol_commons.config.DefaultCacheDuration;
 import com.masl.goofy_protocol_fids.entity.listeners.ServiceBucketEntryListener;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -46,7 +46,7 @@ public class ServiceBucketEntry {
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     @ColumnDefault("'NORMAL'")
-    private CacheDuration cacheDuration;
+    private DefaultCacheDuration cacheDuration;
 
     // Useful information in case we need to find out who originally uploaded the file and when
     @Column

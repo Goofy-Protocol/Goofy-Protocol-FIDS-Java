@@ -1,8 +1,8 @@
 package com.masl.goofy_protocol_fids.service;
 
-import com.masl.goofy_protocol_fids.dto.request.GeneralReportDto;
+import com.masl.goofy_protocol_commons.dto.common.request.GeneralReportDto;
+import com.masl.goofy_protocol_commons.exception.common.client.GenericNotFound;
 import com.masl.goofy_protocol_fids.entity.GeneralReport;
-import com.masl.goofy_protocol_fids.exception.client.GenericNotFound;
 import com.masl.goofy_protocol_fids.repository.GeneralReportRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

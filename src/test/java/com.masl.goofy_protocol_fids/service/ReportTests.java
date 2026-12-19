@@ -1,6 +1,6 @@
 package com.masl.goofy_protocol_fids.service;
 
-import com.masl.goofy_protocol_fids.dto.request.GeneralReportDto;
+import com.masl.goofy_protocol_commons.dto.common.request.GeneralReportDto;
 import com.masl.goofy_protocol_fids.IsolatedTestConfig;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;

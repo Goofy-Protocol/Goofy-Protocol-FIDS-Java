@@ -7,7 +7,7 @@
     <name>Goofy Protocol FIDS</name>
     <groupId>com.masl</groupId>
     <artifactId>goofy-protocol-fids</artifactId>
-    <version>0.5.1</version>
+    <version>0.7.1</version>
     <packaging>jar</packaging>
 
     <parent>
@@ -19,13 +19,16 @@
 
     <properties>
         <java.version>25</java.version>
+        <maven.compiler.source>25</maven.compiler.source>
+        <maven.compiler.target>25</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
     <repositories>
         <repository>
             <id>github</id>
             <name>goofy-protocol</name>
-            <url>https://maven.pkg.github.com/goofy-protocol/goofy-protocol-core-java</url>
+            <url>https://maven.pkg.github.com/goofy-protocol</url>
         </repository>
     </repositories>
 
@@ -34,6 +37,11 @@
             <groupId>com.masl</groupId>
             <artifactId>goofy-protocol-core</artifactId>
             <version>[0.2.0,)</version>
+        </dependency>
+        <dependency>
+            <groupId>com.masl</groupId>
+            <artifactId>goofy-protocol-commons</artifactId>
+            <version>[0.1.7,)</version>
         </dependency>
         <dependency>
             <groupId>org.springdoc</groupId>
@@ -62,7 +70,6 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
-
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-devtools</artifactId>

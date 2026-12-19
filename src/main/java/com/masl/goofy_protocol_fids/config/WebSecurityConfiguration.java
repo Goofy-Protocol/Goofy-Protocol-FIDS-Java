@@ -1,74 +1,31 @@
 package com.masl.goofy_protocol_fids.config;
 
+import com.masl.goofy_protocol_commons.config.BaseWebSecurityConfiguration;
 import com.masl.goofy_protocol_fids.auth.GoofyAuthFilter;
 import jakarta.servlet.DispatcherType;
-import org.bouncycastle.jce.provider.BouncyCastleProvider;
-import org.bouncycastle.pqc.jcajce.provider.BouncyCastlePQCProvider;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
-import org.springframework.core.env.Profiles;
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
-import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
-import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.CorsConfigurationSource;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-
-import java.security.Security;
 
 @Configuration
-@EnableWebSecurity
-@EnableMethodSecurity(securedEnabled = true, jsr250Enabled = true)
-public class WebSecurityConfiguration {
-
-    private final GoofyAuthFilter goofyAuthFilter;
-    private final Environment env;
-
+public class WebSecurityConfiguration extends BaseWebSecurityConfiguration {
     public WebSecurityConfiguration(GoofyAuthFilter goofyAuthFilter, Environment env) {
-        this.goofyAuthFilter = goofyAuthFilter;
-        this.env = env;
-
-        // Set up Bouncy Castle globally
-        Security.addProvider(new BouncyCastleProvider());
-        Security.addProvider(new BouncyCastlePQCProvider());
+        super(goofyAuthFilter, env);
     }
 
-    @Bean
-    CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration config = new CorsConfiguration();
-        config.addAllowedOriginPattern("*");
-        config.addAllowedMethod("*");
-        config.addAllowedHeader("*");
-        config.setAllowCredentials(false);
-        config.setMaxAge(360000L);
-
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", config);
-        return source;
-    }
-
-    @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) {
-        boolean testOrDev = env.acceptsProfiles(Profiles.of("test", "dev"));
-        boolean testOnly = env.acceptsProfiles(Profiles.of("test"));
-
-        http
-            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-            .csrf(AbstractHttpConfigurer::disable)
+    @Override
+    public HttpSecurity doFilter(HttpSecurity http, boolean testProfile, boolean devProfile) {
+        return http
             .authorizeHttpRequests(auth -> {
                 // Only for integration tests
-                if (testOnly) {
+                if (testProfile) {
                     auth
                         .requestMatchers("/fids-api/test/**").permitAll();
                 }
 
                 // Only for dev or integration tests
-                if (testOrDev) {
+                if (testProfile || devProfile) {
                     auth
                         .requestMatchers("/h2-console/**").permitAll()
                         .requestMatchers("/swagger-ui.html").permitAll()
@@ -104,9 +61,6 @@ public class WebSecurityConfiguration {
                     .anyRequest().hasRole(ROLES.ADMIN);
             }
         );
-
-        http.addFilterBefore(goofyAuthFilter, BasicAuthenticationFilter.class);
-        return http.build();
     }
 }
 

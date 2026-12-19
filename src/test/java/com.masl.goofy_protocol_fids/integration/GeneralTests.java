@@ -1,9 +1,9 @@
 package com.masl.goofy_protocol_fids.integration;
 
+import com.masl.goofy_protocol_commons.dto.common.request.GeneralReportDto;
 import com.masl.goofy_protocol_core.crypto.connected.HandleCrypto;
 import com.masl.goofy_protocol_fids.IsolatedHandleHelper;
 import com.masl.goofy_protocol_fids.IsolatedTestConfig;
-import com.masl.goofy_protocol_fids.dto.request.GeneralReportDto;
 import com.masl.goofy_protocol_fids.service.GeneralReportService;
 import com.masl.goofy_protocol_fids.test_data.test_only.TestDataUser;
 import org.assertj.core.api.Assertions;

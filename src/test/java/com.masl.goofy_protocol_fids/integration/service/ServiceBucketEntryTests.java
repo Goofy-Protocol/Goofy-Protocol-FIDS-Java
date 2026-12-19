@@ -1,13 +1,15 @@
 package com.masl.goofy_protocol_fids.integration.service;
 
+import com.masl.goofy_protocol_commons.dto.fids.both.IdentityStorageEntryDto;
+import com.masl.goofy_protocol_commons.dto.fids.both.ServiceBucketPermissionDto;
+import com.masl.goofy_protocol_commons.dto.fids.both.ServiceEntryDto;
 import com.masl.goofy_protocol_core.crypto.connected.HandleCrypto;
 import com.masl.goofy_protocol_fids.IsolatedHandleHelper;
 import com.masl.goofy_protocol_core.crypto.isolated.asymm.AsymmCrypto;
 import com.masl.goofy_protocol_core.crypto.isolated.asymm.GlobAsymmCrypto;
 import com.masl.goofy_protocol_core.crypto.isolated.symm.GlobSymmCrypto;
 import com.masl.goofy_protocol_fids.IsolatedTestConfig;
-import com.masl.goofy_protocol_fids.dto.both.*;
-import com.masl.goofy_protocol_fids.dto.response.ServiceBucketQuotasDto;
+import com.masl.goofy_protocol_commons.dto.fids.response.ServiceBucketQuotasDto;
 import com.masl.goofy_protocol_fids.properties.BaseQuotaProperties;
 import com.masl.goofy_protocol_fids.repository.IdentityStorageEntryRepository;
 import com.masl.goofy_protocol_fids.repository.ServiceEntryRepository;

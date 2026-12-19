@@ -1,9 +1,9 @@
 package com.masl.goofy_protocol_fids.rest.admin;
 
-import com.masl.goofy_protocol_fids.dto.response.MemInfoDto;
-import com.masl.goofy_protocol_fids.dto.response.ReportEntryDto;
-import com.masl.goofy_protocol_fids.exception.base.swagger.FidsEndpoint;
-import com.masl.goofy_protocol_fids.exception.client.GenericNotFound;
+import com.masl.goofy_protocol_commons.dto.common.response.MemInfoDto;
+import com.masl.goofy_protocol_commons.dto.fids.response.ReportEntryDto;
+import com.masl.goofy_protocol_commons.exception.base.swagger.DocEndpoint;
+import com.masl.goofy_protocol_commons.exception.common.client.GenericNotFound;
 import com.masl.goofy_protocol_fids.service.GeneralReportService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -31,7 +31,7 @@ public class AdminGeneralEndpoint {
     // Get Memory Health
     @GetMapping("/memory")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @FidsEndpoint(summary = "Get Memory Health", description = "This Endpoint allows an admin to retrieve the current memory usage of the FIDS. <br> The response will include the amount of memory used, the maximum available memory, and the utilization percentage.")
+    @DocEndpoint(summary = "Get Memory Health", description = "This Endpoint allows an admin to retrieve the current memory usage of the FIDS. <br> The response will include the amount of memory used, the maximum available memory, and the utilization percentage.")
     public MemInfoDto getMemInfo() {
         MemoryMXBean memoryBean = ManagementFactory.getMemoryMXBean();
         MemoryUsage heapUsage = memoryBean.getHeapMemoryUsage();
@@ -43,7 +43,7 @@ public class AdminGeneralEndpoint {
     // Force Garbage Collector
     @PostMapping("/memory/gc")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @FidsEndpoint(summary = "Force Garbage Collection")
+    @DocEndpoint(summary = "Force Garbage Collection")
     public void forceGc() {
         log.info("Forcing Garbage Collection");
         System.gc();
@@ -52,7 +52,7 @@ public class AdminGeneralEndpoint {
     // Get all reports
     @GetMapping("/report")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @FidsEndpoint(summary = "Get All General Reports", description = "This Endpoint allows an admin to retrieve all general reports submitted to the FIDS. <br> The response will be a list of report entries, each containing details such as ID, title, description, contact information, optional handle, creation timestamp, and resolution timestamp.")
+    @DocEndpoint(summary = "Get All General Reports", description = "This Endpoint allows an admin to retrieve all general reports submitted to the FIDS. <br> The response will be a list of report entries, each containing details such as ID, title, description, contact information, optional handle, creation timestamp, and resolution timestamp.")
     public List<ReportEntryDto> getAllReports() {
         return generalReportService.getAllReports().stream()
                 .map(report -> new ReportEntryDto(
@@ -69,7 +69,7 @@ public class AdminGeneralEndpoint {
     // Get all unresolved reports
     @GetMapping("/report/open")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @FidsEndpoint(summary = "Get All Unresolved General Reports", description = "This Endpoint allows an admin to retrieve all unresolved general reports submitted to the FIDS. <br> The response will be a list of report entries that have not been marked as resolved, each containing details such as ID, title, description, contact information, optional handle, creation timestamp, and resolution timestamp (which will be null for unresolved reports).")
+    @DocEndpoint(summary = "Get All Unresolved General Reports", description = "This Endpoint allows an admin to retrieve all unresolved general reports submitted to the FIDS. <br> The response will be a list of report entries that have not been marked as resolved, each containing details such as ID, title, description, contact information, optional handle, creation timestamp, and resolution timestamp (which will be null for unresolved reports).")
     public List<ReportEntryDto> getAllUnresolvedReports() {
         return generalReportService.getAllUnresolvedReports().stream()
                 .map(report -> new ReportEntryDto(
@@ -86,7 +86,7 @@ public class AdminGeneralEndpoint {
     // Get Report by id
     @GetMapping("/report/{id}")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @FidsEndpoint(summary = "Get a General Report by ID", description = "This Endpoint allows an admin to retrieve a specific general report by its ID. <br> The response will contain details of the report, including ID, title, description, contact information, optional handle, creation timestamp, and resolution timestamp.")
+    @DocEndpoint(summary = "Get a General Report by ID", description = "This Endpoint allows an admin to retrieve a specific general report by its ID. <br> The response will contain details of the report, including ID, title, description, contact information, optional handle, creation timestamp, and resolution timestamp.")
     public ReportEntryDto getReportById(@PathVariable Long id) throws GenericNotFound {
         var report = generalReportService.getReportById(id);
         return new ReportEntryDto(
@@ -103,7 +103,7 @@ public class AdminGeneralEndpoint {
     // Resolve Report
     @PostMapping("/report/{id}/resolve")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @FidsEndpoint(summary = "Resolve a General Report by ID", description = "This Endpoint allows an admin to mark a general report as resolved or unresolved by its ID. <br> The request body should contain a boolean value indicating the resolved status. <br> Example: `true` for resolved, `false` for unresolved.")
+    @DocEndpoint(summary = "Resolve a General Report by ID", description = "This Endpoint allows an admin to mark a general report as resolved or unresolved by its ID. <br> The request body should contain a boolean value indicating the resolved status. <br> Example: `true` for resolved, `false` for unresolved.")
     public void resolveReport(@PathVariable Long id, @Valid @RequestBody Boolean resolved) throws GenericNotFound {
         generalReportService.setResolvedStatus(id, resolved);
     }
@@ -111,7 +111,7 @@ public class AdminGeneralEndpoint {
     // Delete Report
     @DeleteMapping("/report/{id}")
     @PreAuthorize("hasRole('ROLE_ADMIN')")
-    @FidsEndpoint(summary = "Delete a General Report by ID", description = "This Endpoint allows an admin to delete a specific general report by its ID.")
+    @DocEndpoint(summary = "Delete a General Report by ID", description = "This Endpoint allows an admin to delete a specific general report by its ID.")
     public void deleteReport(@PathVariable Long id) {
         generalReportService.deleteReport(id);
     }

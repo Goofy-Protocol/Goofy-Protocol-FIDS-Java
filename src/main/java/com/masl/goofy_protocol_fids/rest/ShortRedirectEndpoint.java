@@ -2,7 +2,7 @@ package com.masl.goofy_protocol_fids.rest;
 
 import com.masl.goofy_protocol_fids.auth.GoofyAuthUser;
 import com.masl.goofy_protocol_fids.entity.User;
-import com.masl.goofy_protocol_fids.exception.base.swagger.FidsEndpoint;
+import com.masl.goofy_protocol_commons.exception.base.swagger.DocEndpoint;
 import com.masl.goofy_protocol_fids.properties.GeneralProperties;
 import com.masl.goofy_protocol_fids.repository.UserRepository;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -30,7 +30,7 @@ public class ShortRedirectEndpoint {
     }
 
     @GetMapping("/bucket/{idHandle}/{serviceUuid}/{fileUuid}")
-    @FidsEndpoint(summary = "Redirects to the Frontend Bucket Viewer for a specific file in a Service Entry. <br> The URL is constructed based on the provided Identity Handle, Service UUID, and File UUID. <br> If the user is authenticated and has a custom frontend URL, it will be used instead of the default frontend URL.")
+    @DocEndpoint(summary = "Redirects to the Frontend Bucket Viewer for a specific file in a Service Entry. <br> The URL is constructed based on the provided Identity Handle, Service UUID, and File UUID. <br> If the user is authenticated and has a custom frontend URL, it will be used instead of the default frontend URL.")
     public ResponseEntity<String> bucket(@PathVariable String idHandle, @PathVariable String serviceUuid, @PathVariable String fileUuid, @AuthenticationPrincipal GoofyAuthUser auth) {
         String frontendUrl = generalProperties.getFrontendUrl();
         if (auth != null) {

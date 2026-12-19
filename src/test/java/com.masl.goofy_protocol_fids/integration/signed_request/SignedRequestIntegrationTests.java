@@ -1,12 +1,12 @@
 package com.masl.goofy_protocol_fids.integration.signed_request;
 
+import com.masl.goofy_protocol_commons.exception.common.client.AllSharedClientErrorCodes;
+import com.masl.goofy_protocol_commons.exception.common.server.AllSharedServerErrorCodes;
 import com.masl.goofy_protocol_core.crypto.connected.HandleCrypto;
 import com.masl.goofy_protocol_core.crypto.connected.request.SignedRequest;
 import com.masl.goofy_protocol_core.crypto.isolated.asymm.AsymmCryptoType;
 import com.masl.goofy_protocol_core.crypto.isolated.asymm.GlobAsymmCrypto;
 import com.masl.goofy_protocol_fids.IsolatedTestConfig;
-import com.masl.goofy_protocol_fids.exception.client.AllClientErrorCodes;
-import com.masl.goofy_protocol_fids.exception.server.AllServerErrorCodes;
 import com.masl.goofy_protocol_fids.test_data.test_only.TestDataUser;
 import com.masl.goofy_protocol_fids.IsolatedHandleHelper;
 import org.junit.jupiter.api.BeforeEach;
@@ -166,7 +166,7 @@ class SignedRequestIntegrationTests {
 
 		// Check for correct result
 		res.andExpect(status().is5xxServerError())
-				.andExpect(jsonPath("$.errorCode").value(AllServerErrorCodes.PUBLIC_KEY_LOOKUP_FAILED));
+				.andExpect(jsonPath("$.errorCode").value(AllSharedServerErrorCodes.PUBLIC_KEY_LOOKUP_FAILED));
 	}
 
 	@Test
@@ -188,7 +188,7 @@ class SignedRequestIntegrationTests {
 
 		// Check for correct result
 		res.andExpect(status().is4xxClientError())
-				.andExpect(jsonPath("$.errorCode").value(AllClientErrorCodes.INVALID_SIGNATURE));
+				.andExpect(jsonPath("$.errorCode").value(AllSharedClientErrorCodes.INVALID_SIGNATURE));
 	}
 
 	@Test

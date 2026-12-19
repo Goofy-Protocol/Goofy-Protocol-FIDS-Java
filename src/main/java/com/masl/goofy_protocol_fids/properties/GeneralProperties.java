@@ -1,20 +1,18 @@
 package com.masl.goofy_protocol_fids.properties;
 
+import com.masl.goofy_protocol_commons.properties.BaseGeneralProperties;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 import java.net.URI;
 
 // TODO: Add sensible default values or error early
-@ConfigurationProperties(prefix = "goofy.general")
 @Data
-public class GeneralProperties {
-    private String frontendUrl;
-    private String url;
-    private String name;
-    private String description;
-    private String contact;
-    public final static String version = "0.8.2";
+@EqualsAndHashCode(callSuper = true)
+@ConfigurationProperties(prefix = "goofy.general")
+public class GeneralProperties extends BaseGeneralProperties {
+    public final static String version = "0.7.1";
 
     // https://fids.rocc.systems -> fids.rocc.systems
     // http://localhost:8080 -> localhost:8080
