@@ -7,7 +7,7 @@
     <name>Goofy Protocol FIDS</name>
     <groupId>com.masl</groupId>
     <artifactId>goofy-protocol-fids</artifactId>
-    <version>0.7.1</version>
+    <version>0.7.2</version>
     <packaging>jar</packaging>
 
     <parent>
@@ -28,7 +28,7 @@
         <dependency>
             <groupId>systems.rocc.goofy-protocol</groupId>
             <artifactId>goofy-protocol-commons</artifactId>
-            <version>[0.1.8,)</version>
+            <version>0.2.0</version>
         </dependency>
         <dependency>
             <groupId>org.springdoc</groupId>
