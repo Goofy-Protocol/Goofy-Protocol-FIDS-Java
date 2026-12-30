@@ -10,5 +10,5 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @EqualsAndHashCode(callSuper = true)
 @ConfigurationProperties(prefix = "goofy.general")
 public class GeneralProperties extends BaseGeneralProperties {
-    public final static String version = "0.7.2";
+    public final static String version = "0.7.4";
 }
