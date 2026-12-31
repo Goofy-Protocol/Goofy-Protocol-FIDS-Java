@@ -63,6 +63,10 @@ public class LoginStorageEndpoint {
         entryRepository.deleteAllByCreatedByHandle(auth.getHandle());
     }
 
+    // TODO: Rework this, so that when setting and getting entries, a hash of PARTS of the password get transmitted too
+    //       This should make this safer from brute forcing attacks. Of course the client should NEVER transmit the password. Ideally it would be
+    //       a deterministically random part of the password that gets hashed a lot (pbkdf2)
+    //       and that gets used as a "2nd Factor" to access the public entry.
     @GetMapping("/{usernameHash}")
     @DocEndpoint(summary = "Gets the Entry from a Username Hash")
     public String getEntry(@PathVariable String usernameHash) throws LoginEntryNotFound {
